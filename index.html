@@ -1,0 +1,3424 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>CapLab AI Pro — Studio Analisis, Valuasi & Perawatan Topi</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#172033',
+              925: '#0c1220',
+              950: '#070b14',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0c1220; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.25); }
+      50% { box-shadow: 0 0 18px 2px rgba(245, 158, 11, 0.35); }
+    }
+    .glow-gold { animation: pulseGlow 3s infinite; }
+
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .print-card { border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200 pb-safe">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm w-auto pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-slate-925/95 backdrop-blur-md border-b border-slate-800/80 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-emerald-500 p-[1px] shrink-0 shadow-lg shadow-amber-500/10">
+          <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
+            <i data-lucide="crown" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400"></i>
+          </div>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <h1 class="font-display font-extrabold text-sm sm:text-lg tracking-tight text-white truncate">
+              CapLab <span class="text-amber-400">AI Pro</span>
+            </h1>
+            <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+              Google AI Online
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 truncate">Analisis, Valuasi & Perawatan Topi Real-Time</p>
+        </div>
+      </div>
+
+      <!-- Google AI Online & Search Grounding Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <label class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-900 border border-emerald-500/35 text-[11px] sm:text-xs cursor-pointer hover:border-emerald-400 transition" title="Google Search Grounding Online aktif untuk validasi data & harga pasar terkini">
+          <input type="checkbox" id="toggle-search-grounding" class="accent-emerald-500 rounded cursor-pointer w-3.5 h-3.5" checked>
+          <span class="text-emerald-300 font-semibold flex items-center gap-1">
+            <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span class="hidden xs:inline sm:inline">Live Search</span>
+          </span>
+        </label>
+
+        <button type="button" onclick="openApiModal()" id="btn-api-status" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[11px] sm:text-xs font-medium transition min-h-[36px]">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span id="api-status-label" class="text-slate-200 max-w-[95px] sm:max-w-none truncate">Google AI Free</span>
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3-Stage Wizard Stepper Bar (Sesuai Desain Tahap 1, Tahap 2, Tahap 3) -->
+    <div class="bg-slate-900/90 border-t border-slate-800/60">
+      <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2">
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-4">
+          <button type="button" onclick="goToStage(1)" id="stepper-1" class="group flex items-center gap-2 p-2 sm:p-2.5 rounded-xl border border-amber-500/60 bg-amber-500/15 text-left transition min-h-[46px]">
+            <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0">1</div>
+            <div class="min-w-0">
+              <div class="text-[11px] sm:text-xs font-bold text-amber-300 leading-tight truncate">Tahap 1: Upload</div>
+              <div class="text-[10px] sm:text-[11px] text-slate-400 truncate">Identifikasi & Cek</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="goToStage(2)" id="stepper-2" class="group flex items-center gap-2 p-2 sm:p-2.5 rounded-xl border border-slate-800 bg-slate-900/50 text-left opacity-60 cursor-not-allowed transition min-h-[46px]" disabled>
+            <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-800 text-slate-400 font-bold text-xs flex items-center justify-center shrink-0">2</div>
+            <div class="min-w-0">
+              <div class="text-[11px] sm:text-xs font-bold text-slate-300 leading-tight truncate">Tahap 2: Valuasi</div>
+              <div class="text-[10px] sm:text-[11px] text-slate-500 truncate">Grading & Harga AI</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="goToStage(3)" id="stepper-3" class="group flex items-center gap-2 p-2 sm:p-2.5 rounded-xl border border-slate-800 bg-slate-900/50 text-left opacity-60 cursor-not-allowed transition min-h-[46px]" disabled>
+            <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-800 text-slate-400 font-bold text-xs flex items-center justify-center shrink-0">3</div>
+            <div class="min-w-0">
+              <div class="text-[11px] sm:text-xs font-bold text-slate-300 leading-tight truncate">Tahap 3: Perawatan</div>
+              <div class="text-[10px] sm:text-[11px] text-slate-500 truncate">SOP Cuci & Brim</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- TAHAP 1: UPLOAD MEDIA, KOLOM IDENTIFIKASI AWAL, VERIFIKASI & KOREKSI  -->
+    <!-- ===================================================================== -->
+    <section id="stage-1" class="space-y-5 sm:space-y-6">
+      <!-- Upload & Camera Card (Sesuai Desain Tampak Tahap 1) -->
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 border-b border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 text-[11px] sm:text-xs font-semibold mb-2">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              Tahap 1 dari 3 • Antrean Inspeksi & Identifikasi Topi
+            </div>
+            <h2 class="font-display text-lg sm:text-2xl font-bold text-white">Antrean Inspeksi Topi (Maksimal 10 Item)</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+              Unggah foto atau video topi (dari Galeri HP, Kamera Android langsung, Drag & Drop, atau Paste). Analisis ditenagai <strong>Google Gemini Online + Live Search</strong> untuk akurasi maksimal.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span id="batch-counter-badge" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-400">
+              0 / 10 Topi
+            </span>
+            <button type="button" onclick="loadDemoSampleBatch()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition min-h-[38px]">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+              Tambah Sampel Demo
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload Area & Android/Desktop Camera Buttons -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-4 mt-4 sm:mt-5">
+          <div class="lg:col-span-2">
+            <!-- Native File Input (Support Android Gallery & Camera) -->
+            <input type="file" id="file-input" accept="image/*,video/*" multiple class="hidden" />
+            <label for="file-input" id="dropzone-label" class="flex flex-col items-center justify-center text-center p-5 sm:p-8 rounded-2xl border-2 border-dashed border-slate-700 hover:border-amber-400 active:border-amber-400 bg-slate-950/70 hover:bg-slate-900/90 cursor-pointer transition group min-h-[175px] sm:min-h-[195px]">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
+                <i data-lucide="upload-cloud" class="w-5 h-5 sm:w-6 sm:h-6 text-amber-400"></i>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-white">
+                Ketuk di sini untuk Memilih Foto / Video Topi
+              </p>
+              <p class="text-[11px] sm:text-xs text-slate-400 mt-1 max-w-md leading-relaxed">
+                Mendukung <span class="text-slate-200 font-medium">JPG, PNG, WEBP, HEIC, MP4, MOV</span> (maks. 10 item sekaligus). Bisa Drag & Drop atau Paste.
+              </p>
+              <span class="mt-3.5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 group-hover:bg-amber-400 transition">
+                <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                Pilih dari Galeri / File
+              </span>
+            </label>
+          </div>
+
+          <!-- Kamera Langsung Card (Optimasi Android Native Capture + WebRTC) -->
+          <div class="flex flex-col justify-between p-5 sm:p-6 rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950">
+            <div>
+              <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-2.5">
+                <i data-lucide="camera" class="w-5 h-5 text-emerald-400"></i>
+              </div>
+              <h3 class="font-display font-bold text-sm sm:text-base text-white">Kamera HP / Studio</h3>
+              <p class="text-[11px] sm:text-xs text-slate-400 mt-1 leading-relaxed">
+                Jepret detail bordir, underbrim, atau tag dalam langsung lewat kamera Android maupun webcam.
+              </p>
+            </div>
+            <div class="mt-4 grid grid-cols-2 lg:grid-cols-1 gap-2">
+              <!-- Native Android Camera Input Fallback (dijamin jalan di semua Android WebView/Chrome) -->
+              <input type="file" id="android-camera-input" accept="image/*" capture="environment" class="hidden" />
+              <label for="android-camera-input" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/15 cursor-pointer transition text-center">
+                <i data-lucide="aperture" class="w-4 h-4 shrink-0"></i>
+                <span>Jepret Foto</span>
+              </label>
+              <button type="button" onclick="openCameraModal()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-emerald-300 border border-emerald-500/35 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="video" class="w-4 h-4 shrink-0"></i>
+                <span>Kamera Live</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INSTANT MEDIA PREVIEW GALLERY SECTION (#preview-grid-section) -->
+      <div id="preview-grid-section" class="hidden bg-slate-900/95 border border-amber-500/40 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <i data-lucide="images" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-sm sm:text-lg text-white">
+                Antrean Terunggah (<span id="preview-gallery-count">0</span> / 10 Item)
+              </h3>
+              <p class="text-[11px] sm:text-xs text-slate-400">Ketuk gambar untuk memperbesar atau jalankan Analisis AI Batch online.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="clearAllCaps()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-500/40 text-slate-300 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              Hapus Semua
+            </button>
+            <button type="button" id="btn-analyze-all" onclick="analyzeAllCaps()" class="flex-1 sm:flex-initial px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition glow-gold">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+              <span>Analisis Semua Antrean</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive Thumbnail Grid (2 cols on Android portrait, up to 5 on desktop) -->
+        <div id="preview-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5"></div>
+      </div>
+
+      <!-- Detailed Verification & Historical Cards Container (Sesuai Tampak Tahap 1) -->
+      <div id="caps-queue-container" class="space-y-4 sm:space-y-5">
+        <div id="empty-queue-state" class="text-center py-12 sm:py-14 px-4 rounded-2xl border border-slate-800/80 bg-slate-900/40">
+          <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-slate-800/80 mx-auto flex items-center justify-center mb-3 text-slate-500">
+            <i data-lucide="hard-hat" class="w-7 h-7"></i>
+          </div>
+          <h3 class="font-display font-bold text-sm sm:text-base text-slate-200">Belum Ada Topi dalam Antrean</h3>
+          <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto leading-relaxed">
+            Unggah foto/video topi di atas, jepret langsung lewat kamera HP, atau klik <strong>"Tambah Sampel Demo"</strong> untuk mencoba analisis Google AI Online.
+          </p>
+        </div>
+      </div>
+
+      <!-- Bottom Proceed Bar Stage 1 -> Stage 2 (SATU TOMBOL UTAMA UNTUK SEMUA TOPI) -->
+      <div id="stage1-proceed-bar" class="hidden sticky bottom-3 sm:bottom-4 z-30 bg-slate-900/95 backdrop-blur-md border border-emerald-500/45 rounded-2xl p-3.5 sm:p-4 shadow-2xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p id="verified-count-text" class="text-xs sm:text-sm font-bold text-white">0 Topi Terverifikasi</p>
+            <p class="text-[11px] sm:text-xs text-slate-400">Klik tombol di samping untuk memverifikasi semua hasil analisis & lanjut ke Tahap 2.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-to-stage-2" onclick="verifyAllAndProceedToStage2()" disabled class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Verifikasi & Lanjut Tahap 2</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAHAP 2: GRADING SYSTEM, VALUASI PASAR & CHAT KONSULTASI AI           -->
+    <!-- ===================================================================== -->
+    <section id="stage-2" class="hidden space-y-5 sm:space-y-6">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[11px] sm:text-xs font-semibold mb-1.5">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+              Tahap 2 dari 3 • Grading Kondisi & Valuasi Pasar Online
+            </div>
+            <h2 class="font-display text-base sm:text-xl font-bold text-white">Pilih Topi Terverifikasi untuk Valuasi & Konsultasi</h2>
+          </div>
+          <div class="grid grid-cols-2 sm:flex items-center gap-2">
+            <button type="button" onclick="goToStage(1)" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Tahap 1</span>
+            </button>
+            <button type="button" onclick="proceedToStage3()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition">
+              <span>Tahap 3 (SOP)</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="stage2-cap-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3.5 pb-1"></div>
+      </div>
+
+      <div id="stage2-content" class="space-y-5 sm:space-y-6"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAHAP 3: INSTRUKSI KERJA PENYIMPANAN, PERAWATAN & PENCUCIAN           -->
+    <!-- ===================================================================== -->
+    <section id="stage-3" class="hidden space-y-5 sm:space-y-6">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 text-[11px] sm:text-xs font-semibold mb-1.5">
+              <i data-lucide="droplets" class="w-3.5 h-3.5"></i>
+              Tahap 3 dari 3 • Konservasi Tekstil & SOP Perawatan
+            </div>
+            <h2 class="font-display text-base sm:text-xl font-bold text-white">Instruksi Kerja Pencucian, Shaping & Penyimpanan</h2>
+          </div>
+          <div class="grid grid-cols-2 sm:flex items-center gap-2">
+            <button type="button" onclick="goToStage(2)" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Tahap 2</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Cetak / PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="stage3-cap-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3.5 pb-1"></div>
+      </div>
+
+      <div id="stage3-content" class="space-y-5 sm:space-y-6"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800/80 bg-slate-925 py-5 px-4 text-center text-[11px] sm:text-xs text-slate-500 no-print">
+    <p>CapLab AI Pro • Studio Analisis, Valuasi Pasar & Konservasi Headwear • Mesin Google AI Online & Live Search Grounding</p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: LIGHTBOX MEDIA PREVIEW                                         -->
+  <!-- ===================================================================== -->
+  <div id="lightbox-modal" onclick="if(event.target===this) closeLightbox()" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+      <div class="px-4 sm:px-5 py-3 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="lightbox-title" class="font-display font-bold text-sm text-white truncate">Pratinjau Media</h3>
+          <p id="lightbox-meta" class="text-[11px] text-slate-400 truncate"></p>
+        </div>
+        <button type="button" onclick="closeLightbox()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="lightbox-body" class="bg-black flex items-center justify-center max-h-[75vh] overflow-hidden p-2"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: GOOGLE AI ONLINE CONFIGURATION (ALL FREE + OPTIONAL KEY)        -->
+  <!-- ===================================================================== -->
+  <div id="api-modal" onclick="if(event.target===this) closeApiModal()" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="globe" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-sm sm:text-base text-white">Mesin Google AI Online (All Free)</h3>
+            <p class="text-[11px] text-emerald-400">Gemini Online + Google Search Grounding Terupdate</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeApiModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200 leading-relaxed space-y-1.5">
+        <p><strong>Mode Agent AI Online Pribadi:</strong> Seluruh analisis berjalan <strong>100% online</strong> sebagai Agent AI Spesialis Pertopian dengan <em>Gemini 3.5 Flash-Lite + Google Search Grounding</em>.</p>
+        <p>Tempelkan API Key gratis dari <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 font-semibold">Google AI Studio</a> di bawah ini (tersimpan otomatis di browser Anda), atau tanamkan permanen di variabel <code class="text-amber-300">PERSONAL_DEFAULT_API_KEY</code> di dalam file HTML.</p>
+      </div>
+      <div>
+        <label for="input-gemini-key" class="block text-xs font-semibold text-slate-300 mb-1.5">Google AI Studio Key Pribadi (Opsional)</label>
+        <input type="password" id="input-gemini-key" placeholder="AIzaSy... (Kosongkan untuk jalur Google AI Free bawaan)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400" />
+      </div>
+      <div id="api-test-result" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+      <div class="flex flex-wrap items-center justify-between pt-2 gap-2">
+        <button type="button" onclick="clearApiKey()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
+          Reset Key
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-test-api" onclick="testGeminiApiKey()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs">
+            Tes Koneksi
+          </button>
+          <button type="button" onclick="saveApiKey()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+            Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: LIVE CAMERA CAPTURE (FOTO SNAPSHOT & REKAM VIDEO)              -->
+  <!-- ===================================================================== -->
+  <div id="camera-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="camera" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="font-display font-bold text-sm sm:text-base text-white">Kamera Langsung Studio</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="switchCameraFacing()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Balik
+          </button>
+          <button type="button" onclick="closeCameraModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative bg-black aspect-video flex items-center justify-center overflow-hidden">
+        <video id="camera-stream-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div id="recording-indicator" class="hidden absolute top-3 left-3 px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5 animate-pulse">
+          <span class="w-2 h-2 rounded-full bg-white"></span>
+          MEREKAM (<span id="recording-timer">00:00</span>)
+        </div>
+        <div id="camera-error-msg" class="hidden p-6 text-center text-xs text-rose-300"></div>
+      </div>
+
+      <div class="p-4 bg-slate-900 flex flex-wrap items-center justify-center gap-2.5">
+        <button type="button" id="btn-snap-photo" onclick="captureCameraPhoto()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition">
+          <i data-lucide="aperture" class="w-4 h-4"></i>
+          Ambil Foto Topi
+        </button>
+        <button type="button" id="btn-start-record" onclick="startCameraRecording()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition">
+          <i data-lucide="video" class="w-4 h-4"></i>
+          Rekam Video
+        </button>
+        <button type="button" id="btn-stop-record" onclick="stopCameraRecording()" class="hidden px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs flex items-center gap-2 transition">
+          <i data-lucide="square" class="w-4 h-4"></i>
+          Simpan Video
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & GOOGLE AI ONLINE CONFIGURATION
+    // =========================================================================
+    const MAX_CAPS = 10;
+    const STORAGE_KEY_API = 'caplab_gemini_api_key';
+    // =========================================================================
+    // KONFIGURASI PRIBADI: Tempelkan API Key Google AI Studio Anda di bawah ini
+    // agar langsung aktif otomatis setiap kali file dibuka (tanpa input ulang).
+    // =========================================================================
+    const PERSONAL_DEFAULT_API_KEY = ''; // <-- Tempel kunci AIzaSy... Anda di sini
+    const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
+    const FALLBACK_MODEL = 'gemini-3.5-flash';
+
+    const HEADWEAR_AGENT_SYSTEM_INSTRUCTION = `Anda adalah CapLab AI Pro — Senior Headwear Authenticator, Vintage & Modern Cap Archivist, Market Appraiser (Indonesia & Global), dan Textile Conservation Specialist.
+Keahlian inti Anda:
+1. Identifikasi presisi pabrikan & era tag: Sports Specialties (White Tag, Script, Double-Line, Shadow, Pinstripe, Plain Logo), Logo Athletic (Splash, Sharktooth, Pro Line), Starter (1st Gen, 2nd Gen, Tail Swift), Drew Pearson, American Needle, Twins Enterprise, New Era (59FIFTY Fitted, Cooperstown, AC Performance, kolaborasi Supreme/Stussy/AAPE), Mitchell & Ness, Goorin Bros. (The Farm, Friday Drop), Chrome Hearts, dan Gap.
+2. Valuasi pasar sekunder terkini 2026 berdasarkan transaksi nyata di komunitas lelang Instagram/Facebook Indonesia, Tokopedia, Carousell, serta eBay Sold Listings, Grailed, dan Mercari.
+3. Konservasi tekstil topi sesuai material (100% Wool, Wool Blend, Cotton Twill, Corduroy, Mesh, Suede/Leather) dan struktur dalam visor/brim (Paperboard/Kardus Vintage vs Plastik PE Modern).
+4. Patuhi koreksi dan petunjuk pengguna secara mutlak apabila pengguna memberikan rincian merek, tag, atau model spesifik.`;
+
+    const appState = {
+      currentStage: 1,
+      caps: [],
+      activeStage2CapId: null,
+      activeStage3CapId: null,
+      cameraStream: null,
+      facingMode: 'environment',
+      mediaRecorder: null,
+      recordedChunks: [],
+      recordingInterval: null,
+      recordingSeconds: 0,
+    };
+
+    const MATERIAL_OPTIONS = [
+      '100% Wool (Wol Murni)',
+      'Wool Blend (80% Acrylic / 20% Wool)',
+      'Cotton Twill / Katun Kanvas',
+      'Corduroy (Korduroi)',
+      'Polyester / Mesh Trucker',
+      'Foam Front + Nylon Mesh',
+      'Suede / Nubuck / Kulit Asli',
+      'Faux Leather / Kulit Sintetis',
+      'Nylon / Ripstop / Taslan'
+    ];
+
+    const GRADING_SYSTEM_OPTIONS = [
+      {
+        code: 'BNWT',
+        name: 'BNWT (Brand New With Tag)',
+        badge: '100% Nilai Puncak',
+        multiplier: 1.0,
+        description: 'Topi 100% baru, belum pernah dipakai, lengkap dengan label harga/hangtag bawaan pabrik (100% nilai puncak).'
+      },
+      {
+        code: 'BNWOT',
+        name: 'BNWOT (Brand New Without Tag)',
+        badge: '85% – 95% dari BNWT',
+        multiplier: 0.9,
+        description: 'Topi baru belum pernah dipakai, namun hangtag kertas lepas/hilang. Harga turun sekitar 5%–15% di bawah BNWT.'
+      },
+      {
+        code: 'LIKE_NEW',
+        name: 'Like New (Seperti Baru / Mint)',
+        badge: '70% – 85% dari BNWT',
+        multiplier: 0.78,
+        description: 'Pemakaian 1–2 kali atau pajangan, tanpa cacat fisik, warna pekat, dan bentuk kubah masih kaku presisi.'
+      },
+      {
+        code: 'GOOD_USED',
+        name: 'Good / Used (Bekas Normal)',
+        badge: '45% – 68% dari BNWT',
+        multiplier: 0.58,
+        description: 'Bekas pakai wajar—warna sedikit turun merata atau kain agak melunak (broken-in), tanpa kerusakan struktural.'
+      },
+      {
+        code: 'MINUS',
+        name: 'Minus (Ada Cacat / Defek)',
+        badge: '20% – 45% (Sesuai Defek)',
+        multiplier: 0.35,
+        description: 'Terdapat cacat fisik pada komponen tertentu (Brim, Crown, Snapback, Sweatband, atau Kancing Topi). Isi detail manual di bawah.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. UTILITIES, ICONS & NOTIFICATIONS
+    // =========================================================================
+    function refreshIcons() {
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return 'Ukuran standar';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function formatDuration(sec) {
+      if (!sec || isNaN(sec) || !isFinite(sec)) return '';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getEffectiveApiKey() {
+      const saved = localStorage.getItem(STORAGE_KEY_API);
+      if (saved && saved.trim()) return saved.trim();
+      if (typeof PERSONAL_DEFAULT_API_KEY === 'string' && PERSONAL_DEFAULT_API_KEY.trim()) {
+        return PERSONAL_DEFAULT_API_KEY.trim();
+      }
+      if (typeof window.GEMINI_API_KEY === 'string' && window.GEMINI_API_KEY.trim()) {
+        return window.GEMINI_API_KEY.trim();
+      }
+      return '';
+    }
+
+    function updateApiBadge() {
+      const key = getEffectiveApiKey();
+      const dot = document.getElementById('api-status-dot');
+      const label = document.getElementById('api-status-label');
+      if (key) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+        label.textContent = 'Agent AI Aktif';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+        label.textContent = 'Set API Key';
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+      };
+      const icons = {
+        info: 'info',
+        success: 'check-circle-2',
+        warning: 'alert-triangle',
+        error: 'x-circle'
+      };
+      toast.className = `pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-xl border shadow-xl backdrop-blur-md text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i>
+        <span class="flex-1 leading-relaxed">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      refreshIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyTextToClipboard(text, label = 'Teks') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`${label} berhasil disalin!`, 'success');
+        }).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} berhasil disalin!`, 'success');
+      } catch (err) {
+        showToast('Gagal menyalin teks otomatis.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 3. LIGHTBOX, API MODAL & LIVE CAMERA HANDLERS
+    // =========================================================================
+    function openLightbox(capId) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap) return;
+      const modal = document.getElementById('lightbox-modal');
+      const titleEl = document.getElementById('lightbox-title');
+      const metaEl = document.getElementById('lightbox-meta');
+      const bodyEl = document.getElementById('lightbox-body');
+
+      titleEl.textContent = cap.fileName || 'Pratinjau Media Topi';
+      metaEl.textContent = `${cap.mediaType === 'video' ? 'Video' : 'Gambar'} • ${cap.fileSizeText || ''}${cap.durationText ? ' • Durasi ' + cap.durationText : ''}`;
+
+      if (cap.mediaType === 'video') {
+        bodyEl.innerHTML = `<video src="${cap.previewUrl}" controls autoplay playsinline class="max-h-[72vh] w-auto rounded-lg"></video>`;
+      } else {
+        bodyEl.innerHTML = `<img src="${cap.previewUrl}" alt="${escapeHtml(cap.fileName)}" class="max-h-[72vh] w-auto object-contain rounded-lg" />`;
+      }
+      modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      document.getElementById('lightbox-body').innerHTML = '';
+      modal.classList.add('hidden');
+    }
+
+    function openApiModal() {
+      const modal = document.getElementById('api-modal');
+      const input = document.getElementById('input-gemini-key');
+      input.value = localStorage.getItem(STORAGE_KEY_API) || '';
+      modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeApiModal() {
+      document.getElementById('api-modal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('input-gemini-key').value.trim();
+      if (val) {
+        localStorage.setItem(STORAGE_KEY_API, val);
+        showToast('Google AI Studio Key pribadi berhasil disimpan!', 'success');
+      } else {
+        localStorage.removeItem(STORAGE_KEY_API);
+        showToast('Menggunakan jalur Google AI Online Free default.', 'info');
+      }
+      updateApiBadge();
+      closeApiModal();
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(STORAGE_KEY_API);
+      document.getElementById('input-gemini-key').value = '';
+      const box = document.getElementById('api-test-result');
+      if (box) box.classList.add('hidden');
+      updateApiBadge();
+      showToast('API Key tersimpan di browser telah dihapus.', 'info');
+    }
+
+    async function testGeminiApiKey() {
+      const inputVal = document.getElementById('input-gemini-key').value.trim();
+      const keyToTest = inputVal || getEffectiveApiKey();
+      const box = document.getElementById('api-test-result');
+      const btn = document.getElementById('btn-test-api');
+
+      if (!keyToTest) {
+        box.className = 'p-3 rounded-xl text-xs leading-relaxed bg-rose-500/15 border border-rose-500/40 text-rose-200';
+        box.textContent = '⚠️ Masukkan API Key Google AI Studio (AIzaSy...) terlebih dahulu.';
+        box.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menguji...';
+      box.className = 'p-3 rounded-xl text-xs leading-relaxed bg-slate-800 border border-slate-700 text-slate-300';
+      box.textContent = 'Menghubungi server Google Gemini API...';
+      box.classList.remove('hidden');
+
+      try {
+        cachedDynamicModels = null;
+        const models = await getAvailableGeminiModels(keyToTest);
+        let connectedModel = '';
+        let lastDetail = '';
+        for (const m of models) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(keyToTest)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: 'Balas dengan satu kata: OK' }] }]
+            })
+          });
+          if (res.ok) {
+            connectedModel = m;
+            break;
+          } else {
+            lastDetail = `HTTP ${res.status}`;
+            try {
+              const errData = await res.json();
+              if (errData?.error?.message) lastDetail += ` — ${errData.error.message}`;
+            } catch (_) {}
+            if (lastDetail.includes('API_KEY_INVALID') || lastDetail.includes('API key not valid')) break;
+          }
+        }
+
+        if (connectedModel) {
+          localStorage.setItem(STORAGE_KEY_API, keyToTest);
+          updateApiBadge();
+          box.className = 'p-3 rounded-xl text-xs leading-relaxed bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
+          box.innerHTML = `✅ <strong>Koneksi Berhasil!</strong> Terhubung ke model aktif <code>${escapeHtml(connectedModel)}</code>. Siap menjalankan Agent AI Pertopian online.`;
+        } else {
+          box.className = 'p-3 rounded-xl text-xs leading-relaxed bg-rose-500/15 border border-rose-500/40 text-rose-200';
+          box.innerHTML = `❌ <strong>Gagal Terhubung:</strong> ${escapeHtml(lastDetail)}`;
+        }
+      } catch (e) {
+        box.className = 'p-3 rounded-xl text-xs leading-relaxed bg-rose-500/15 border border-rose-500/40 text-rose-200';
+        box.innerHTML = `❌ <strong>Error Jaringan / Browser:</strong> ${escapeHtml(e.message || 'Gagal fetch ke googleapis.com')}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Tes Koneksi';
+      }
+    }
+
+    async function openCameraModal() {
+      if (appState.caps.length >= MAX_CAPS) {
+        showToast(`Maksimal ${MAX_CAPS} topi tercapai. Hapus salah satu terlebih dahulu.`, 'warning');
+        return;
+      }
+      const modal = document.getElementById('camera-modal');
+      const errEl = document.getElementById('camera-error-msg');
+      errEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+      await startCameraStream();
+    }
+
+    async function startCameraStream() {
+      stopCameraStream();
+      const videoEl = document.getElementById('camera-stream-video');
+      const errEl = document.getElementById('camera-error-msg');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: appState.facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        appState.cameraStream = stream;
+        videoEl.srcObject = stream;
+      } catch (err) {
+        errEl.textContent = 'Kamera live tidak diizinkan browser. Gunakan tombol "Jepret Foto" di sebelah kiri untuk membuka kamera bawaan Android.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function stopCameraStream() {
+      if (appState.mediaRecorder && appState.mediaRecorder.state !== 'inactive') {
+        appState.mediaRecorder.stop();
+      }
+      clearInterval(appState.recordingInterval);
+      if (appState.cameraStream) {
+        appState.cameraStream.getTracks().forEach(t => t.stop());
+        appState.cameraStream = null;
+      }
+    }
+
+    async function switchCameraFacing() {
+      appState.facingMode = appState.facingMode === 'environment' ? 'user' : 'environment';
+      await startCameraStream();
+    }
+
+    function closeCameraModal() {
+      stopCameraStream();
+      document.getElementById('recording-indicator').classList.add('hidden');
+      document.getElementById('btn-start-record').classList.remove('hidden');
+      document.getElementById('btn-stop-record').classList.add('hidden');
+      document.getElementById('camera-modal').classList.add('hidden');
+    }
+
+    function captureCameraPhoto() {
+      if (appState.caps.length >= MAX_CAPS) {
+        showToast(`Batas maksimal ${MAX_CAPS} topi tercapai.`, 'warning');
+        return;
+      }
+      const videoEl = document.getElementById('camera-stream-video');
+      if (!videoEl.videoWidth) {
+        showToast('Kamera belum siap.', 'warning');
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      const maxDim = 1280;
+      let w = videoEl.videoWidth;
+      let h = videoEl.videoHeight;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(videoEl, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      const approxBytes = Math.round((dataUrl.length * 3) / 4);
+
+      addCapItem({
+        mediaType: 'image',
+        mimeType: 'image/jpeg',
+        previewUrl: dataUrl,
+        base64Data: dataUrl.split(',')[1],
+        fileName: `Kamera_Topi_${Date.now()}.jpg`,
+        fileSizeText: formatBytes(approxBytes),
+        durationText: ''
+      });
+      showToast('Foto topi dari kamera langsung ditambahkan!', 'success');
+      if (appState.caps.length >= MAX_CAPS) closeCameraModal();
+    }
+
+    function startCameraRecording() {
+      if (!appState.cameraStream) return;
+      if (appState.caps.length >= MAX_CAPS) {
+        showToast(`Batas maksimal ${MAX_CAPS} topi tercapai.`, 'warning');
+        return;
+      }
+      appState.recordedChunks = [];
+      appState.recordingSeconds = 0;
+      try {
+        const options = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? { mimeType: 'video/webm;codecs=vp9' }
+          : { mimeType: 'video/webm' };
+        appState.mediaRecorder = new MediaRecorder(appState.cameraStream, options);
+      } catch (e) {
+        appState.mediaRecorder = new MediaRecorder(appState.cameraStream);
+      }
+
+      appState.mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) appState.recordedChunks.push(e.data);
+      };
+
+      appState.mediaRecorder.onstop = async () => {
+        const blob = new Blob(appState.recordedChunks, { type: 'video/webm' });
+        const previewUrl = URL.createObjectURL(blob);
+        const recordedDur = formatDuration(appState.recordingSeconds || 1);
+        const capId = addCapItem({
+          mediaType: 'video',
+          mimeType: 'image/jpeg',
+          previewUrl: previewUrl,
+          isObjectUrl: true,
+          base64Data: '',
+          fileName: `Video_Topi_${Date.now()}.webm`,
+          fileSizeText: formatBytes(blob.size),
+          durationText: recordedDur
+        });
+        showToast('Rekaman video ditambahkan ke antrean!', 'success');
+        closeCameraModal();
+
+        if (capId) {
+          const meta = await extractVideoFrameAndDuration(previewUrl);
+          const item = appState.caps.find(c => c.id === capId);
+          if (item) {
+            if (meta.base64Data) item.base64Data = meta.base64Data;
+            if (meta.durationText) item.durationText = meta.durationText;
+            renderStage1();
+          }
+        }
+      };
+
+      appState.mediaRecorder.start();
+      document.getElementById('recording-indicator').classList.remove('hidden');
+      document.getElementById('btn-start-record').classList.add('hidden');
+      document.getElementById('btn-stop-record').classList.remove('hidden');
+
+      appState.recordingInterval = setInterval(() => {
+        appState.recordingSeconds++;
+        const mins = String(Math.floor(appState.recordingSeconds / 60)).padStart(2, '0');
+        const secs = String(appState.recordingSeconds % 60).padStart(2, '0');
+        document.getElementById('recording-timer').textContent = `${mins}:${secs}`;
+        if (appState.recordingSeconds >= 15) {
+          stopCameraRecording();
+        }
+      }, 1000);
+    }
+
+    function stopCameraRecording() {
+      clearInterval(appState.recordingInterval);
+      if (appState.mediaRecorder && appState.mediaRecorder.state !== 'inactive') {
+        appState.mediaRecorder.stop();
+      }
+    }
+
+    // =========================================================================
+    // 4. FAIL-SAFE INSTANT PREVIEW & FILE UPLOAD PIPELINE
+    // =========================================================================
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error('FileReader gagal membaca file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressDataUrlViaCanvas(rawDataUrl, fallbackMime = 'image/jpeg') {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 1280;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (!w || !h) {
+              resolve({ previewUrl: rawDataUrl, base64Data: rawDataUrl.split(',')[1] || '', mimeType: fallbackMime });
+              return;
+            }
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            resolve({
+              previewUrl: compressedDataUrl,
+              base64Data: compressedDataUrl.split(',')[1] || '',
+              mimeType: 'image/jpeg'
+            });
+          } catch (e) {
+            resolve({ previewUrl: rawDataUrl, base64Data: rawDataUrl.split(',')[1] || '', mimeType: fallbackMime });
+          }
+        };
+        img.onerror = () => {
+          resolve({ previewUrl: rawDataUrl, base64Data: rawDataUrl.split(',')[1] || '', mimeType: fallbackMime });
+        };
+        img.src = rawDataUrl;
+      });
+    }
+
+    function extractVideoFrameAndDuration(videoUrl) {
+      return new Promise((resolve) => {
+        const video = document.createElement('video');
+        video.src = videoUrl;
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+
+        let resolved = false;
+        const finish = (base64Data = '', durationText = '') => {
+          if (resolved) return;
+          resolved = true;
+          resolve({ base64Data, durationText });
+        };
+
+        video.onloadedmetadata = () => {
+          const durText = formatDuration(video.duration);
+          try {
+            video.currentTime = Math.min(0.6, (video.duration || 1) / 3);
+          } catch (e) {
+            finish('', durText);
+          }
+        };
+
+        video.onseeked = () => {
+          const durText = formatDuration(video.duration);
+          try {
+            const canvas = document.createElement('canvas');
+            const maxDim = 1280;
+            let w = video.videoWidth || 640;
+            let h = video.videoHeight || 480;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            finish(dataUrl.split(',')[1] || '', durText);
+          } catch (e) {
+            finish('', durText);
+          }
+        };
+
+        video.onerror = () => finish('', '');
+        setTimeout(() => finish('', formatDuration(video.duration)), 3500);
+      });
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      const remainingSlots = MAX_CAPS - appState.caps.length;
+      if (remainingSlots <= 0) {
+        showToast(`Antrean sudah penuh (maksimal ${MAX_CAPS} topi).`, 'warning');
+        return;
+      }
+
+      const filesToProcess = files.slice(0, remainingSlots);
+      if (files.length > remainingSlots) {
+        showToast(`Hanya ${remainingSlots} file pertama yang ditambahkan karena batas maksimal ${MAX_CAPS} topi.`, 'warning');
+      }
+
+      let addedCount = 0;
+
+      for (const file of filesToProcess) {
+        const fileName = file.name || `Topi_${Date.now()}`;
+        const fileSizeText = formatBytes(file.size);
+        const lowerName = fileName.toLowerCase();
+        const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov|avi|mkv)$/i.test(lowerName);
+        const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp|heic|heif)$/i.test(lowerName);
+
+        if (isVideo) {
+          const objUrl = URL.createObjectURL(file);
+          const capId = addCapItem({
+            mediaType: 'video',
+            mimeType: 'image/jpeg',
+            previewUrl: objUrl,
+            isObjectUrl: true,
+            base64Data: '',
+            fileName,
+            fileSizeText,
+            durationText: 'Memuat...'
+          });
+          addedCount++;
+
+          extractVideoFrameAndDuration(objUrl).then(({ base64Data, durationText }) => {
+            const target = appState.caps.find(c => c.id === capId);
+            if (target) {
+              target.base64Data = base64Data;
+              target.durationText = durationText || '';
+              renderStage1();
+            }
+          });
+        } else if (isImage) {
+          try {
+            const rawDataUrl = await readFileAsDataUrl(file);
+            const rawMime = file.type || 'image/jpeg';
+            const capId = addCapItem({
+              mediaType: 'image',
+              mimeType: rawMime,
+              previewUrl: rawDataUrl,
+              base64Data: rawDataUrl.split(',')[1] || '',
+              fileName,
+              fileSizeText,
+              durationText: ''
+            });
+            addedCount++;
+
+            compressDataUrlViaCanvas(rawDataUrl, rawMime).then((compressed) => {
+              const target = appState.caps.find(c => c.id === capId);
+              if (target && compressed && compressed.previewUrl) {
+                target.previewUrl = compressed.previewUrl;
+                target.base64Data = compressed.base64Data;
+                target.mimeType = compressed.mimeType;
+                renderStage1();
+              }
+            });
+          } catch (err) {
+            const objUrl = URL.createObjectURL(file);
+            addCapItem({
+              mediaType: 'image',
+              mimeType: file.type || 'image/jpeg',
+              previewUrl: objUrl,
+              isObjectUrl: true,
+              base64Data: '',
+              fileName,
+              fileSizeText,
+              durationText: ''
+            });
+            addedCount++;
+          }
+        } else {
+          showToast(`Format file "${fileName}" tidak didukung. Gunakan file gambar atau video.`, 'error');
+        }
+      }
+
+      if (addedCount > 0) {
+        showToast(`${addedCount} file ditambahkan! Anda bisa mengisi petunjuk awal atau langsung analisis AI.`, 'success');
+      }
+    }
+
+    function addCapItem(mediaInfo) {
+      if (appState.caps.length >= MAX_CAPS) return null;
+      const newCap = {
+        id: 'cap_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ...mediaInfo,
+        status: 'pending', // pending | analyzing | analyzed | verified
+        showReanalyzeForm: false,
+        isEditingManual: false,
+        hints: {
+          brand: '',
+          team: '',
+          style: '',
+          closure: '',
+          material: '',
+          design: '',
+          notes: ''
+        },
+        identification: null,
+        conditionGrade: 'GOOD_USED',
+        minusDetails: {
+          brim: '',
+          crown: '',
+          snapback: '',
+          sweatband: '',
+          topButton: ''
+        },
+        valuation: null,
+        valuationLoading: false,
+        careSop: null,
+        careLoading: false,
+        careMaterialOverride: '',
+        careBrimManual: '',
+        chatHistory: []
+      };
+      appState.caps.push(newCap);
+      renderStage1();
+      return newCap.id;
+    }
+
+    function removeCapItem(capId) {
+      const idx = appState.caps.findIndex(c => c.id === capId);
+      if (idx === -1) return;
+      const cap = appState.caps[idx];
+      if (cap.isObjectUrl && cap.previewUrl) {
+        URL.revokeObjectURL(cap.previewUrl);
+      }
+      appState.caps.splice(idx, 1);
+      renderStage1();
+      updateWizardNavigation();
+    }
+
+    function clearAllCaps() {
+      appState.caps.forEach(c => {
+        if (c.isObjectUrl && c.previewUrl) URL.revokeObjectURL(c.previewUrl);
+      });
+      appState.caps = [];
+      appState.activeStage2CapId = null;
+      appState.activeStage3CapId = null;
+      renderStage1();
+      updateWizardNavigation();
+      showToast('Semua antrean topi telah dibersihkan.', 'info');
+    }
+
+    function createSvgDataUrl(bg, accent, title, subtitle) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg}"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="600" fill="url(#g)"/>
+        <path d="M210 340 C210 200, 590 200, 590 340 Z" fill="${accent}" opacity="0.9"/>
+        <path d="M180 340 Q400 395 620 340 L650 385 Q400 445 150 385 Z" fill="#1e293b"/>
+        <text x="400" y="295" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="38">${title}</text>
+        <text x="400" y="495" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-weight="600" font-size="22">${subtitle}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function loadDemoSampleBatch() {
+      clearAllCaps();
+      const samples = [
+        {
+          mediaType: 'image',
+          mimeType: 'image/jpeg',
+          previewUrl: createSvgDataUrl('#4c1d95', '#f59e0b', 'LAKERS ★', '90s Sports Specialties LA Lakers Pinstripe Snapback'),
+          base64Data: '',
+          fileName: 'Sample_Sports_Specialties_Lakers_90s.jpg',
+          fileSizeText: '148 KB',
+          durationText: '',
+          isDemoSample: true,
+          demoPreset: 'lakers'
+        },
+        {
+          mediaType: 'image',
+          mimeType: 'image/jpeg',
+          previewUrl: createSvgDataUrl('#065f46', '#10b981', 'CURSED 👑', 'Goorin Bros. The Farm Cursed Frog Trucker'),
+          base64Data: '',
+          fileName: 'Sample_Goorin_Cursed_Frog.jpg',
+          fileSizeText: '138 KB',
+          durationText: '',
+          isDemoSample: true,
+          demoPreset: 'goorin'
+        }
+      ];
+      samples.forEach(s => addCapItem(s));
+      showToast('2 Sampel Topi ditambahkan. Klik "Analisis Semua Antrean" untuk mulai.', 'success');
+    }
+
+    // =========================================================================
+    // 5. GOOGLE AI ONLINE ENGINE (MULTI-ENDPOINT FREE + GOOGLE SEARCH GROUNDING)
+    // =========================================================================
+    let cachedDynamicModels = null;
+    async function getAvailableGeminiModels(apiKey) {
+      const defaults = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
+      if (cachedDynamicModels && cachedDynamicModels.length) return cachedDynamicModels;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (res.ok) {
+          const data = await res.json();
+          const supported = (data.models || [])
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => m.name.replace(/^models\//, ''))
+            .filter(name => !name.includes('embedding') && !name.includes('imagen') && !name.includes('veo') && !name.includes('tts'));
+          if (supported.length) {
+            const prioritized = [];
+            for (const pref of defaults) {
+              if (supported.includes(pref)) prioritized.push(pref);
+            }
+            for (const m of supported) {
+              if ((m.includes('flash') || m.includes('gemini-3')) && !prioritized.includes(m)) {
+                prioritized.push(m);
+              }
+            }
+            if (prioritized.length) {
+              cachedDynamicModels = prioritized.slice(0, 5);
+              return cachedDynamicModels;
+            }
+          }
+        }
+      } catch (_) {}
+      return defaults;
+    }
+
+    function extractJsonObject(rawText) {
+      if (!rawText) return null;
+      // 1. Cek blok markdown ```json ... ``` di mana pun posisinya dalam teks
+      const fenceMatch = rawText.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      const candidates = [];
+      if (fenceMatch && fenceMatch[1]) {
+        candidates.push(fenceMatch[1].trim());
+      }
+      candidates.push(rawText.trim());
+
+      for (const cand of candidates) {
+        try {
+          const obj = JSON.parse(cand);
+          if (obj && typeof obj === 'object') return obj;
+        } catch (_) {}
+
+        // Balanced-brace scanner untuk mengekstrak objek JSON utama yang valid
+        let start = cand.indexOf('{');
+        while (start !== -1) {
+          let depth = 0;
+          let inString = false;
+          let escapeNext = false;
+          for (let i = start; i < cand.length; i++) {
+            const ch = cand[i];
+            if (escapeNext) {
+              escapeNext = false;
+              continue;
+            }
+            if (ch === '\\' && inString) {
+              escapeNext = true;
+              continue;
+            }
+            if (ch === '"') {
+              inString = !inString;
+              continue;
+            }
+            if (!inString) {
+              if (ch === '{') depth++;
+              else if (ch === '}') {
+                depth--;
+                if (depth === 0) {
+                  const slice = cand.slice(start, i + 1);
+                  try {
+                    const parsed = JSON.parse(slice);
+                    if (parsed && typeof parsed === 'object') return parsed;
+                  } catch (_) {}
+                  break;
+                }
+              }
+            }
+          }
+          start = cand.indexOf('{', start + 1);
+        }
+      }
+      return null;
+    }
+
+    function extractGroundingSources(candidate) {
+      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+      const sources = [];
+      const seen = new Set();
+      for (const ch of chunks) {
+        const uri = ch?.web?.uri;
+        const title = ch?.web?.title;
+        if (uri && !seen.has(uri)) {
+          seen.add(uri);
+          sources.push({ title: title || uri, uri });
+        }
+      }
+      return sources.slice(0, 6);
+    }
+
+    function normalizeGeminiMimeType(mime) {
+      const supported = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+      if (mime && supported.includes(mime.toLowerCase())) return mime.toLowerCase();
+      return 'image/jpeg';
+    }
+
+    async function callGoogleAiOnlineJson({ prompt, base64Data, mimeType, useSearch = true }) {
+      const apiKey = getEffectiveApiKey();
+      const strictJsonPrompt = `${prompt}\n\nATURAN OUTPUT WAJIB: Kembalikan HANYA satu objek JSON murni yang valid (dimulai dengan { dan diakhiri dengan }) tanpa teks pengantar dan tanpa penjelasan tambahan.`;
+      const parts = [{ text: strictJsonPrompt }];
+      const safeMime = normalizeGeminiMimeType(mimeType);
+      if (base64Data) {
+        parts.push({
+          inlineData: {
+            mimeType: safeMime,
+            data: base64Data
+          }
+        });
+      }
+
+      const useGrounding = useSearch && (document.getElementById('toggle-search-grounding')?.checked !== false);
+      let lastErrorDetail = '';
+
+      // 1. Jalur Google Gemini API Online (aktif otomatis bila API Key terpasang)
+      if (apiKey) {
+        const modelsToTry = await getAvailableGeminiModels(apiKey);
+        for (const model of modelsToTry) {
+          const groundingModes = useGrounding ? [true, false] : [false];
+          for (const tryGrounding of groundingModes) {
+            try {
+              const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+              const url = `${baseUrl}?key=${encodeURIComponent(apiKey)}`;
+
+              const payload = {
+                systemInstruction: {
+                  parts: [{ text: HEADWEAR_AGENT_SYSTEM_INSTRUCTION }]
+                },
+                contents: [{ role: 'user', parts }],
+                generationConfig: {
+                  temperature: 0.2
+                }
+              };
+
+              if (tryGrounding) {
+                payload.tools = [{ googleSearch: {} }];
+              } else {
+                payload.generationConfig.responseMimeType = 'application/json';
+              }
+
+              const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+
+              if (response.ok) {
+                const data = await response.json();
+                const candidate = data?.candidates?.[0];
+                const textParts = (candidate?.content?.parts || []).map(p => p.text || '').join('\n');
+                const parsed = extractJsonObject(textParts);
+                if (parsed && typeof parsed === 'object') {
+                  parsed._aiEngine = tryGrounding
+                    ? `Google Gemini Online (${model}) + Live Search`
+                    : `Google Gemini Online (${model})`;
+                  parsed._groundingSources = extractGroundingSources(candidate);
+                  return parsed;
+                } else {
+                  lastErrorDetail = `Respons model ${model} bukan format JSON valid.`;
+                }
+              } else {
+                let errMsg = `HTTP ${response.status}`;
+                try {
+                  const errBody = await response.json();
+                  if (errBody?.error?.message) errMsg += `: ${errBody.error.message}`;
+                } catch (_) {}
+                lastErrorDetail = errMsg;
+                console.warn(`Gemini API (${model}, grounding=${tryGrounding}) error:`, errMsg);
+
+                // Jika API Key salah total (API_KEY_INVALID), hentikan segera agar pesan jelas
+                if (errMsg.includes('API_KEY_INVALID') || errMsg.includes('API key not valid')) {
+                  throw new Error('API Key Google AI Studio tidak valid. Periksa kembali kunci AIzaSy... Anda.');
+                }
+              }
+            } catch (err) {
+              if (err.message && err.message.includes('API Key Google AI Studio tidak valid')) {
+                throw err;
+              }
+              lastErrorDetail = err.message || 'Gagal menghubungi server Google Gemini';
+              console.warn(`Google AI endpoint (${model}, grounding=${tryGrounding}) fallback:`, lastErrorDetail);
+            }
+          }
+        }
+      } else {
+        lastErrorDetail = 'API Key Google AI Studio belum diisi.';
+      }
+
+      // 2. Jalur Cadangan Online Gratis (Pollinations OpenAI-compatible Vision & Web Search Bridge)
+      try {
+        const userContent = [{ type: 'text', text: strictJsonPrompt }];
+        if (base64Data) {
+          userContent.push({
+            type: 'image_url',
+            image_url: { url: `data:${safeMime};base64,${base64Data}` }
+          });
+        }
+
+        const freeRes = await fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'openai',
+            messages: [
+              { role: 'system', content: HEADWEAR_AGENT_SYSTEM_INSTRUCTION + '\nAlways respond strictly in valid JSON in Indonesian.' },
+              { role: 'user', content: userContent }
+            ],
+            temperature: 0.25
+          })
+        });
+
+        if (freeRes.ok) {
+          const freeJson = await freeRes.json();
+          const rawReply = freeJson?.choices?.[0]?.message?.content || '';
+          const parsedFree = extractJsonObject(rawReply);
+          if (parsedFree && typeof parsedFree === 'object') {
+            parsedFree._aiEngine = 'Online AI Bridge (Fallback)';
+            parsedFree._groundingSources = [];
+            return parsedFree;
+          }
+        }
+      } catch (freeErr) {
+        console.warn('Free online bridge fallback:', freeErr.message);
+      }
+
+      throw new Error(lastErrorDetail || 'Tidak dapat terhubung ke server AI Online.');
+    }
+
+    async function callGoogleAiOnlineChat(systemPrompt, history, userMessage) {
+      const apiKey = getEffectiveApiKey();
+      const useGrounding = document.getElementById('toggle-search-grounding')?.checked !== false;
+      let lastChatErr = '';
+
+      // 1. Jalur Google Gemini Online Chat + Live Search Grounding (bila API Key terpasang)
+      if (apiKey) {
+        const chatModels = await getAvailableGeminiModels(apiKey);
+        for (const model of chatModels) {
+          try {
+            const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+            const url = `${baseUrl}?key=${encodeURIComponent(apiKey)}`;
+
+            const contents = [
+              { role: 'user', parts: [{ text: systemPrompt }] },
+              { role: 'model', parts: [{ text: 'Siap, saya memahami seluruh spesifikasi artikel, historis, grade kondisi, dan valuasi pasar topi ini. Silakan ajukan pertanyaan Anda.' }] }
+            ];
+
+            history.forEach(msg => {
+              contents.push({
+                role: msg.role === 'user' ? 'user' : 'model',
+                parts: [{ text: msg.text }]
+              });
+            });
+            contents.push({ role: 'user', parts: [{ text: userMessage }] });
+
+            const payload = {
+              systemInstruction: {
+                parts: [{ text: HEADWEAR_AGENT_SYSTEM_INSTRUCTION }]
+              },
+              contents,
+              generationConfig: { temperature: 0.4 }
+            };
+            if (useGrounding) {
+              payload.tools = [{ googleSearch: {} }];
+            }
+
+            let response = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok && payload.tools) {
+              delete payload.tools;
+              response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+            }
+
+            if (response.ok) {
+              const data = await response.json();
+              const replyText = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+              if (replyText) return replyText;
+            } else {
+              try {
+                const errBody = await response.json();
+                lastChatErr = errBody?.error?.message || `HTTP ${response.status}`;
+              } catch (_) {
+                lastChatErr = `HTTP ${response.status}`;
+              }
+            }
+          } catch (err) {
+            lastChatErr = err.message || 'Gangguan jaringan';
+            console.warn(`Chat endpoint (${model}) fallback:`, lastChatErr);
+          }
+        }
+      }
+
+      // 2. Jalur Cadangan Online Gratis (Pollinations OpenAI-compatible Chat)
+      try {
+        const messages = [{ role: 'system', content: systemPrompt }];
+        history.forEach(m => messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
+        messages.push({ role: 'user', content: userMessage });
+
+        const freeRes = await fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'openai', messages, temperature: 0.5 })
+        });
+        if (freeRes.ok) {
+          const freeJson = await freeRes.json();
+          const reply = freeJson?.choices?.[0]?.message?.content;
+          if (reply) return reply;
+        }
+      } catch (e) {
+        console.warn('Free chat bridge fallback:', e.message);
+      }
+
+      return null;
+    }
+
+    function generateSimulatedIdentification(cap, hints = {}) {
+      const hasHints = Object.values(hints).some(v => v && v.trim());
+      if (cap.demoPreset === 'goorin' && !hasHints) {
+        return {
+          articleName: 'Goorin Bros. The Farm "Cursed" Royal Frog Limited Trucker Cap',
+          brandTag: 'Goorin Bros. (The Farm Series)',
+          teamLeague: 'The Farm Animal Collection (Streetwear / Lifestyle)',
+          styleSilhouette: '5-Panel Curved Brim Trucker Hat',
+          closureType: 'Plastic Snapback (4-Snap dengan Hologram Authenticity Sticker)',
+          material: 'Polyester / Mesh Trucker (57% Polyester, 43% Cotton)',
+          brimInsert: 'Plastik PE Modern (Tahan Air)',
+          designTypography: 'Patch bordir katak bermahkota dengan tulisan "CURSED" di panel depan, mahkota hijau botol',
+          history: 'Dirilis sebagai bagian dari seri kapsul terbatas "The Farm" oleh Goorin Bros. (rumah topi asal Pittsburgh yang berdiri sejak 1895). Seri patch hewan dengan tipografi satir satu kata ini menjadi fenomena koleksi global dan lokal sejak akhir 2010-an hingga 2020-an, dengan beberapa rilisan drop terbatas habis terjual dalam hitungan menit.'
+        };
+      }
+
+      const brand = hints.brand?.trim() || 'Sports Specialties (Era Early 1990s)';
+      const team = hints.team?.trim() || 'Los Angeles Lakers (NBA)';
+      const style = hints.style?.trim() || '6-Panel High-Crown Vintage Snapback';
+      const closure = hints.closure?.trim() || 'Plastic Snapback (Double-Row)';
+      const material = hints.material?.trim() || '100% Wool / Wool Blend';
+      const design = hints.design?.trim() || 'Bordir script "LOS ANGELES LAKERS" emas-ungu di atas panel pinstripe putih vertikal dengan brim gold kontras';
+
+      return {
+        articleName: hasHints
+          ? `${brand} ${team} ${design} ${style}`.replace(/\s+/g, ' ').trim()
+          : 'Vintage Early 90s Sports Specialties Los Angeles Lakers Pinstripe Script Snapback',
+        brandTag: brand,
+        teamLeague: team,
+        styleSilhouette: style,
+        closureType: closure,
+        material: material,
+        brimInsert: 'Kardus / Paperboard Vintage (Sensitif Air)',
+        designTypography: design,
+        history: `Topi vintage autentik dari lini 'Pinstripe' ${brand} untuk tim ${team} yang sangat ikonik di era awal 1990-an. Menampilkan bordir script tebal berdimensi tinggi di atas panel pinstripe vertikal serta konstruksi mahkota tegak (high-crown) klasik yang menjadi incaran utama kolektor NBA vintage.`
+      };
+    }
+
+    function formatRupiah(num) {
+      const rounded = Math.max(25000, Math.round(num / 5000) * 5000);
+      return 'Rp' + rounded.toLocaleString('id-ID');
+    }
+
+    function formatUsd(num) {
+      const rounded = Math.max(5, Math.round(num));
+      return '$' + rounded;
+    }
+
+    function getConditionContextText(cap) {
+      const gradeObj = GRADING_SYSTEM_OPTIONS.find(g => g.code === cap.conditionGrade) || GRADING_SYSTEM_OPTIONS[3];
+      if (cap.conditionGrade !== 'MINUS') {
+        return `${gradeObj.name} — ${gradeObj.description}`;
+      }
+      const m = cap.minusDetails || {};
+      const parts = [];
+      if (m.brim?.trim()) parts.push(`Brim: ${m.brim.trim()}`);
+      if (m.crown?.trim()) parts.push(`Crown: ${m.crown.trim()}`);
+      if (m.snapback?.trim()) parts.push(`Snapback/Strap: ${m.snapback.trim()}`);
+      if (m.sweatband?.trim()) parts.push(`Sweatband: ${m.sweatband.trim()}`);
+      if (m.topButton?.trim()) parts.push(`Kancing Topi: ${m.topButton.trim()}`);
+      const detailStr = parts.length ? parts.join(' | ') : 'Minus ringan umum (belum dirinci spesifik)';
+      return `${gradeObj.name} — Rincian Defek User: [${detailStr}]`;
+    }
+
+    function generateSimulatedValuation(cap) {
+      const id = cap.identification;
+      const isGoorin = (id.brandTag + id.articleName).toLowerCase().includes('goorin');
+      const gradeObj = GRADING_SYSTEM_OPTIONS.find(g => g.code === cap.conditionGrade) || GRADING_SYSTEM_OPTIONS[3];
+      let mult = gradeObj.multiplier;
+
+      if (cap.conditionGrade === 'MINUS') {
+        const m = cap.minusDetails || {};
+        const filledCount = [m.brim, m.crown, m.snapback, m.sweatband, m.topButton].filter(v => v && v.trim()).length;
+        mult = Math.max(0.22, 0.42 - filledCount * 0.04);
+      }
+
+      const base = isGoorin
+        ? {
+            buyBestIdr: [650000, 900000], buyBestUsd: [42, 58],
+            buyRatIdr: [1200000, 1550000], buyRatUsd: [78, 98],
+            resMaxIdr: [2200000, 2900000], resMaxUsd: [140, 185],
+            resStdIdr: [1850000, 2250000], resStdUsd: [118, 145],
+            resFastIdr: [1550000, 1800000], resFastUsd: [98, 115],
+            rarity: 84, demand: 88, liquidity: 86
+          }
+        : {
+            buyBestIdr: [500000, 800000], buyBestUsd: [32, 50],
+            buyRatIdr: [850000, 1250000], buyRatUsd: [55, 80],
+            resMaxIdr: [1950000, 2650000], resMaxUsd: [125, 170],
+            resStdIdr: [1500000, 1950000], resStdUsd: [95, 125],
+            resFastIdr: [1150000, 1450000], resFastUsd: [75, 92],
+            rarity: 86, demand: 85, liquidity: 82
+          };
+
+      const scaleRangeIdr = (arr, factor) => `${formatRupiah(arr[0] * factor)} – ${formatRupiah(arr[1] * factor)}`;
+      const scaleRangeUsd = (arr, factor) => `${formatUsd(arr[0] * factor)} – ${formatUsd(arr[1] * factor)}`;
+
+      const adjLiquidity = cap.conditionGrade === 'MINUS'
+        ? Math.max(45, base.liquidity - 22)
+        : cap.conditionGrade === 'BNWT'
+          ? Math.min(96, base.liquidity + 6)
+          : base.liquidity;
+
+      const condSummaryNote = cap.conditionGrade === 'MINUS'
+        ? `Valuasi telah didiskon sesuai rincian minus: ${getConditionContextText(cap)}.`
+        : `Valuasi dikalibrasi khusus untuk grade kondisi ${gradeObj.name} (${gradeObj.badge}).`;
+
+      return {
+        evaluatedGrade: gradeObj.name,
+        rarityScore: base.rarity,
+        rarityLabel: isGoorin ? 'Rare Capsule' : 'Rare Vintage',
+        rarityReason: isGoorin
+          ? 'Edisi kapsul khusus Goorin Bros. The Farm dengan patch tematik ikonik yang tidak diproduksi massal terus-menerus.'
+          : 'Artikel original era 1990-an dengan bordir script klasik dan konstruksi high-crown vintage yang banyak dicari kolektor.',
+        demandScore: base.demand,
+        demandLabel: 'Sangat Tinggi',
+        demandReason: isGoorin
+          ? 'Komunitas kolektor Goorin Bros di Indonesia (lelang IG/FB) dan pasar AS sangat aktif memburu varian patch langka.'
+          : 'Tim ikonik NBA/NFL era 90-an memiliki basis kolektor global dan skena vintage streetwear Indonesia yang sangat aktif.',
+        liquidityScore: adjLiquidity,
+        liquidityLabel: adjLiquidity >= 80 ? 'Cepat / Sangat Cepat' : adjLiquidity >= 65 ? 'Moderat' : 'Selektif (Kolektor/Restorasi)',
+        liquidityReason: cap.conditionGrade === 'MINUS'
+          ? 'Barang berstatus Minus membutuhkan harga miring atau pembeli yang siap melakukan restorasi ringan.'
+          : `Pada kondisi ${gradeObj.name}, perputaran barang tergolong ${adjLiquidity >= 80 ? 'sangat cepat' : 'stabil'} di kanal lelang maupun fix price.`,
+        buyPriceBest: {
+          idr: scaleRangeIdr(base.buyBestIdr, mult),
+          usd: scaleRangeUsd(base.buyBestUsd, mult),
+          note: `Modal beli paling menguntungkan (supplier/hunter langsung) untuk grade ${gradeObj.code}.`
+        },
+        buyPriceRational: {
+          idr: scaleRangeIdr(base.buyRatIdr, mult),
+          usd: scaleRangeUsd(base.buyRatUsd, mult),
+          note: `Harga beli rasional dari pedagang lokal/thrifting kurasi pada kondisi ${gradeObj.code}.`
+        },
+        resalePriceMax: {
+          idr: scaleRangeIdr(base.resMaxIdr, mult),
+          usd: scaleRangeUsd(base.resMaxUsd, mult),
+          note: `Harga resale puncak (max margin) untuk kolektor pada grade ${gradeObj.code}. ${condSummaryNote}`
+        },
+        resalePriceStandard: {
+          idr: scaleRangeIdr(base.resStdIdr, mult),
+          usd: scaleRangeUsd(base.resStdUsd, mult),
+          note: `Realized market value terkini sesuai kondisi ${gradeObj.name}.`
+        },
+        resalePriceFastMove: {
+          idr: scaleRangeIdr(base.resFastIdr, mult),
+          usd: scaleRangeUsd(base.resFastUsd, mult),
+          note: `Harga cepat terjual (1–5 hari) untuk perputaran modal cepat pada grade ${gradeObj.code}.`
+        },
+        marketplaces: [
+          { name: 'eBay (US / Global)', region: 'Internasional', priority: 'Margin Maksimal', method: 'Fixed Price / Best Offer', reason: 'Pasar utama kolektor headwear vintage & limited edition global.' },
+          { name: 'Grailed & Depop', region: 'Internasional', priority: 'Margin Tinggi', method: 'Fixed Price', reason: 'Pembeli fashion retro & archival streetwear menghargai detail artikel.' },
+          { name: 'Instagram (Lelang Komunitas)', region: 'Lokal Indonesia', priority: 'Likuiditas Tertinggi', method: 'Lelang Open Bid (OB)', reason: 'Cepat laku di kalangan kolektor topi Indonesia.' },
+          { name: 'Tokopedia & Carousell', region: 'Lokal Indonesia', priority: 'Harga Stabil', method: 'Fix Price', reason: 'Ideal untuk pembeli ritel lokal yang mencari topi siap pakai.' }
+        ],
+        seoTitle: `[${gradeObj.code}] ${id.articleName} Authentic Collectible Cap`,
+        seoDescription: `Dijual ${id.articleName}. Kondisi: ${getConditionContextText(cap)}. Original 100%, pengiriman aman menggunakan kardus box pelindung agar bentuk topi tetap presisi.`
+      };
+    }
+
+    function generateSimulatedCareSop(cap, material, brim) {
+      const matText = (material || '').trim() || 'Cotton Twill / Katun Kanvas';
+      const brimText = (brim || '').trim() || 'Belum diisi spesifik (perlakukan hati-hati seperti visor sensitif air)';
+      const isWool = matText.toLowerCase().includes('wool');
+      const isSuedeLeather = matText.toLowerCase().includes('suede') || matText.toLowerCase().includes('kulit') || matText.toLowerCase().includes('leather');
+      const isPaperboard = brimText.toLowerCase().includes('kardus') || brimText.toLowerCase().includes('paperboard') || brimText.toLowerCase().includes('karton') || brimText.toLowerCase().includes('belum diisi');
+
+      return {
+        materialSummary: `Bahan Utama: ${matText} • Struktur Dalam Visor/Brim: ${brimText}`,
+        riskLevel: (isWool || isSuedeLeather || isPaperboard) ? 'Perhatian Khusus (Hindari Rendam Total & Air Panas)' : 'Moderat (Aman Spot-Clean & Hand-Wash Lembut)',
+        recommendedCleaners: [
+          { name: 'Deterjen Cair pH-Netral / Woolite Delicates', usage: '1 sendok teh dicampur 250 ml air dingin/suhu ruang untuk melarutkan minyak & keringat tanpa merusak serat.' },
+          { name: 'Air Distilasi / Air Matang Suhu Ruang (< 25°C)', usage: 'Mencegah noda kerak mineral (water stain) saat mengering dan mencegah penyusutan serat wool/katun.' },
+          { name: 'Sikat Bulu Kuda Lembut (Soft Horsehair Brush)', usage: 'Membersihkan debu kering & menyikat searah serat kain tanpa membuat kain berbulu (pilling).' },
+          { name: 'Kain Mikrofiber Putih Bersih', usage: 'Menyerap sisa busa dan kelembapan dengan teknik tekan-angkat (blotting).' },
+          isSuedeLeather
+            ? { name: 'Suede Eraser & Suede Conditioner Khusus', usage: 'Menghapus noda kering pada permukaan suede/kulit tanpa membasahi pori-pori bahan.' }
+            : { name: 'Sodium Percarbonate (Oxygen Bleach — Khusus Katun/Poliester Putih)', usage: 'Aman untuk memutihkan sweatband katun putih yang menguning, DILARANG untuk wool/suede/kulit.' }
+        ],
+        forbiddenChemicals: [
+          'Pemutih Klorin (Sodium Hypochlorite / Bayclin) — merusak warna & melarutkan serat kain.',
+          'Air Panas atau Air Hangat (> 30°C) — memicu penyusutan permanen (shrinkage) pada wool dan melunturkan pewarna vintage.',
+          'Mesin Cuci & Mesin Pengering Putar (Tumble Dryer) — menghancurkan struktur kubah (crown) dan mematahkan visor.',
+          isPaperboard
+            ? `Perendaman Penuh (Full Submersion) — mengingat struktur visor (${brimText}), merendam visor akan membuatnya melembung, melunak, atau berubah bentuk.`
+            : 'Sikat Kawat / Sikat Plastik Keras — merusak anyaman kain dan benang bordir timbul.'
+        ],
+        washingSteps: [
+          '1. Dry Brushing (Pembersihan Kering): Sikat seluruh permukaan topi dengan sikat bulu kuda kering searah serat untuk mengangkat debu dan kotoran permukaan.',
+          '2. Uji Ketahanan Warna (Colorfastness Test): Teteskan sedikit larutan sabun pH-netral pada bagian dalam seam tape, tekan dengan kain putih untuk memastikan warna tidak luntur.',
+          isPaperboard
+            ? `3. Spot Cleaning Terkontrol (Khusus Visor: ${brimText}): Celupkan sikat lembut ke busa sabun (tiriskan hingga lembap saja, jangan menetes), sikat perlahan area sweatband dan mahkota yang kotor. Hindari membasahi bagian dalam visor.`
+            : `3. Pembersihan Area Sweatband & Mahkota (Visor: ${brimText}): Sikat lembut area dahi (sweatband) dan panel mahkota menggunakan busa sabun pH-netral dengan gerakan memutar halus.`,
+          '4. Pembilasan Teknik Blotting: Basahi kain mikrofiber dengan air distilasi bersih, peras hingga lembap, lalu seka berulang kali hingga seluruh residu sabun terangkat sempurna.'
+        ],
+        dryingAndShaping: [
+          '1. Penyerapan Air Awal: Tekan-tekan lembut seluruh permukaan topi dengan handuk kering bersih untuk menyerap kelembapan berlebih (jangan pernah diperas/dipelintir).',
+          '2. Crown Shaping (Pembentukan Kubah): Masukkan handuk kering yang digulung bulat, mangkok tahan karat berdiameter sesuai, atau balon yang ditiup pas ke dalam mahkota topi agar bentuk dahi tetap tegak simetris.',
+          '3. Pengeringan Alami: Letakkan di ruangan teduh dengan sirkulasi udara baik atau di depan kipas angin. Hindari sinar matahari langsung agar warna kain tidak pudar (fading).'
+        ],
+        storageSOP: [
+          '1. Suhu & Kelembapan Ideal: Simpan pada suhu ruang 20–25°C dengan kelembapan relatif (RH) 45–55% untuk mencegah jamur pada sweatband.',
+          '2. Penataan Bentuk: Gunakan rak susun khusus topi (hat organizer) atau kotak kontainer transparan yang kokoh; jangan menindih mahkota topi dengan barang berat.',
+          isWool
+            ? '3. Perlindungan Anti-Ngengat (Wajib Bahan Wool): Letakkan blok kayu cedar (cedar wood blocks) atau kantong silica gel di dalam kotak penyimpanan untuk mencegah ngengat pemakan serat wol.'
+            : '3. Kontrol Kelembapan: Tambahkan 1–2 bungkus silica gel dalam kotak penyimpanan dan berikan sirkulasi udara berkala.'
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 6. WIZARD STAGE NAVIGATION
+    // =========================================================================
+    function updateWizardNavigation() {
+      const verifiedCaps = appState.caps.filter(c => c.status === 'verified');
+      const hasVerified = verifiedCaps.length > 0;
+
+      const s1 = document.getElementById('stepper-1');
+      const s2 = document.getElementById('stepper-2');
+      const s3 = document.getElementById('stepper-3');
+
+      s2.disabled = !hasVerified;
+      s3.disabled = !hasVerified;
+
+      [s1, s2, s3].forEach((btn, i) => {
+        const stageNum = i + 1;
+        const badge = btn.querySelector('div:first-child');
+        const title = btn.querySelector('div:last-child div:first-child');
+
+        if (stageNum === appState.currentStage) {
+          btn.className = 'group flex items-center gap-2 p-2 sm:p-2.5 rounded-xl border border-amber-500/60 bg-amber-500/15 text-left transition min-h-[46px]';
+          badge.className = 'w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0';
+          title.className = 'text-[11px] sm:text-xs font-bold text-amber-300 leading-tight truncate';
+        } else if (stageNum === 1 || hasVerified) {
+          btn.className = 'group flex items-center gap-2 p-2 sm:p-2.5 rounded-xl border border-slate-700 bg-slate-900 hover:border-slate-600 text-left cursor-pointer transition min-h-[46px]';
+          badge.className = 'w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold text-xs flex items-center justify-center shrink-0';
+          title.className = 'text-[11px] sm:text-xs font-bold text-slate-200 leading-tight truncate';
+        } else {
+          btn.className = 'group flex items-center gap-2 p-2 sm:p-2.5 rounded-xl border border-slate-800 bg-slate-900/50 text-left opacity-60 cursor-not-allowed transition min-h-[46px]';
+          badge.className = 'w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-800 text-slate-400 font-bold text-xs flex items-center justify-center shrink-0';
+          title.className = 'text-[11px] sm:text-xs font-bold text-slate-400 leading-tight truncate';
+        }
+      });
+    }
+
+    function goToStage(stageNum) {
+      const verifiedCaps = appState.caps.filter(c => c.status === 'verified');
+      if (stageNum > 1 && verifiedCaps.length === 0) {
+        showToast('Verifikasi minimal 1 topi pada Tahap 1 terlebih dahulu.', 'warning');
+        return;
+      }
+
+      appState.currentStage = stageNum;
+      document.getElementById('stage-1').classList.toggle('hidden', stageNum !== 1);
+      document.getElementById('stage-2').classList.toggle('hidden', stageNum !== 2);
+      document.getElementById('stage-3').classList.toggle('hidden', stageNum !== 3);
+
+      if (stageNum === 2) {
+        if (!appState.activeStage2CapId || !verifiedCaps.some(c => c.id === appState.activeStage2CapId)) {
+          appState.activeStage2CapId = verifiedCaps[0].id;
+        }
+        renderStage2();
+      } else if (stageNum === 3) {
+        if (!appState.activeStage3CapId || !verifiedCaps.some(c => c.id === appState.activeStage3CapId)) {
+          appState.activeStage3CapId = verifiedCaps[0].id;
+        }
+        renderStage3();
+      } else {
+        renderStage1();
+      }
+
+      updateWizardNavigation();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function verifyAllAndProceedToStage2() {
+      let newlyVerified = 0;
+      appState.caps.forEach(cap => {
+        if ((cap.status === 'analyzed' || cap.status === 'verified') && cap.identification) {
+          if (cap.status !== 'verified') {
+            cap.status = 'verified';
+            cap.showReanalyzeForm = false;
+            cap.isEditingManual = false;
+            cap.careMaterialOverride = cap.identification.material || MATERIAL_OPTIONS[0];
+            cap.careBrimManual = cap.identification.brimInsert || '';
+            cap.valuation = null;
+            cap.careSop = null;
+            newlyVerified++;
+          }
+        }
+      });
+      const verifiedCaps = appState.caps.filter(c => c.status === 'verified');
+      if (verifiedCaps.length === 0) {
+        showToast('Analisis minimal 1 topi terlebih dahulu sebelum lanjut ke Tahap 2.', 'warning');
+        return;
+      }
+      if (newlyVerified > 0) {
+        showToast(`${newlyVerified} topi berhasil diverifikasi! Melanjutkan ke Tahap 2...`, 'success');
+      }
+      appState.activeStage2CapId = verifiedCaps[0].id;
+      goToStage(2);
+    }
+
+    function proceedToStage2() {
+      goToStage(2);
+    }
+
+    function proceedToStage3() {
+      goToStage(3);
+    }
+
+    // =========================================================================
+    // 7. STAGE 1 ACTIONS: ANALYZE (GOOGLE AI ONLINE), VERIFY, RE-ANALYZE, EDIT
+    // =========================================================================
+    async function analyzeSingleCap(capId, isReanalysis = false) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap) return;
+
+      cap.status = 'analyzing';
+      renderStage1();
+
+      const hints = cap.hints || {};
+      const hintLines = [];
+      if (hints.brand) hintLines.push(`- Merk / Tulisan Tag: ${hints.brand}`);
+      if (hints.team) hintLines.push(`- Model / Tim / Patch Logo: ${hints.team}`);
+      if (hints.style) hintLines.push(`- Style / Siluet / Era: ${hints.style}`);
+      if (hints.closure) hintLines.push(`- Jenis Setelan (Closure): ${hints.closure}`);
+      if (hints.material) hintLines.push(`- Bahan / Material Kain: ${hints.material}`);
+      if (hints.design) hintLines.push(`- Desain / Tipografi: ${hints.design}`);
+      if (hints.notes) hintLines.push(`- Catatan Tambahan / Narasi Ciri Khusus: ${hints.notes}`);
+
+      const prompt = `Anda adalah kurator ahli dan autentikator topi (headwear) vintage & modern dunia yang terhubung dengan pencarian web Google Search terkini (tahun 2026).
+Analisis gambar topi ini secara mendalam dan kembalikan HANYA objek JSON valid (tanpa markdown) dengan struktur persis berikut:
+{
+  "articleName": "Nama artikel topi lengkap (mencakup era/tahun, merek/tag, tim/franchise, tema desain, warna, dan model cap)",
+  "brandTag": "Merek pembuat / pabrik tag (misal: Sports Specialties, Logo Athletic, Starter, New Era, Goorin Bros, Mitchell & Ness, Chrome Hearts, dll.)",
+  "teamLeague": "Nama tim, liga, atau koleksi (misal: Los Angeles Lakers NBA, Dallas Cowboys NFL, Goorin Bros The Farm, dll.)",
+  "styleSilhouette": "Siluet topi (misal: 6-Panel Snapback, 59FIFTY Fitted, 5-Panel Trucker Hat, Dad Hat, Camp Cap, dll.)",
+  "closureType": "Jenis setelan belakang (misal: Plastic Snapback, Leather Strapback, Fitted, Velcro, Metal Buckle)",
+  "material": "Jenis bahan utama topi (misal: 100% Wool / Wool Blend, Cotton Twill, Corduroy, Polyester/Mesh, Suede/Leather)",
+  "brimInsert": "Perkiraan bahan dalam visor/brim (misal: Kardus / Paperboard Vintage (Sensitif Air) atau Plastik PE Modern (Tahan Air))",
+  "designTypography": "Detail desain bordir, patch, tipografi, dan kombinasi warna",
+  "history": "Penjelasan historis lengkap topi ini (era rilis, latar belakang tim/kolaborasi, ciri khas pabrikan tag, dan nilai sejarahnya di dunia kolektor) dalam bahasa Indonesia yang informatif."
+}
+${hintLines.length ? '\nPENTING: Gunakan data identifikasi & koreksi dari pengguna berikut sebagai acuan utama untuk memverifikasi artikel:\n' + hintLines.join('\n') : ''}`;
+
+      try {
+        const aiResult = await callGoogleAiOnlineJson({
+          prompt,
+          base64Data: cap.base64Data,
+          mimeType: cap.mimeType,
+          useSearch: true
+        });
+
+        if (aiResult && aiResult.articleName) {
+          cap.identification = aiResult;
+          cap.status = 'analyzed';
+          cap.showReanalyzeForm = false;
+          showToast(isReanalysis ? 'Analisis ulang Agent AI Online selesai!' : 'Identifikasi Agent AI Online selesai!', 'success');
+        } else {
+          cap.status = 'pending';
+          showToast('Koneksi Agent AI Online gagal. Pastikan internet aktif & API Key Google AI Studio valid.', 'error');
+          if (!getEffectiveApiKey()) openApiModal();
+        }
+      } catch (err) {
+        console.error(err);
+        cap.status = 'pending';
+        showToast('Agent AI Online gagal: ' + (err.message || 'Periksa koneksi internet / API Key'), 'error');
+      }
+
+      renderStage1();
+      updateWizardNavigation();
+    }
+
+    async function analyzeAllCaps() {
+      if (!appState.caps.length) return;
+      const btn = document.getElementById('btn-analyze-all');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menganalisis Online...</span>`;
+        refreshIcons();
+      }
+
+      for (const cap of appState.caps) {
+        if (cap.status === 'pending' || cap.status === 'analyzed') {
+          await analyzeSingleCap(cap.id, false);
+        }
+      }
+
+      const btnAfter = document.getElementById('btn-analyze-all');
+      if (btnAfter) {
+        btnAfter.disabled = false;
+        btnAfter.innerHTML = `<i data-lucide="cpu" class="w-4 h-4"></i><span>Analisis Semua Antrean</span>`;
+        refreshIcons();
+      }
+    }
+
+    function verifyCapCorrect(capId) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap || !cap.identification) return;
+      cap.status = 'verified';
+      cap.showReanalyzeForm = false;
+      cap.isEditingManual = false;
+      cap.careMaterialOverride = cap.identification.material || MATERIAL_OPTIONS[0];
+      cap.careBrimManual = cap.identification.brimInsert || '';
+      cap.valuation = null;
+      cap.careSop = null;
+      renderStage1();
+      updateWizardNavigation();
+      showToast(`"${cap.identification.articleName}" dikunci valid!`, 'success');
+    }
+
+    function verifyAndGoStage2(capId) {
+      verifyCapCorrect(capId);
+      appState.activeStage2CapId = capId;
+      goToStage(2);
+    }
+
+    function toggleReanalyzeForm(capId) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap) return;
+      cap.showReanalyzeForm = !cap.showReanalyzeForm;
+      cap.isEditingManual = false;
+      if (cap.status === 'verified') cap.status = 'analyzed';
+      renderStage1();
+      updateWizardNavigation();
+    }
+
+    function updateCapHint(capId, field, value) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap) return;
+      cap.hints[field] = value;
+      const filledCounter = document.getElementById(`hint-count-${capId}`);
+      if (filledCounter) {
+        const count = Object.values(cap.hints).filter(v => v && v.trim()).length;
+        filledCounter.textContent = `${count} Kolom Terisi`;
+      }
+    }
+
+    function toggleManualEdit(capId) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap || !cap.identification) return;
+      cap.isEditingManual = !cap.isEditingManual;
+      cap.showReanalyzeForm = false;
+      renderStage1();
+    }
+
+    function saveManualEdit(capId) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap || !cap.identification) return;
+
+      const getVal = (id) => document.getElementById(id)?.value?.trim() || '';
+      cap.identification.articleName = getVal(`edit-article-${capId}`) || cap.identification.articleName;
+      cap.identification.brandTag = getVal(`edit-brand-${capId}`) || cap.identification.brandTag;
+      cap.identification.teamLeague = getVal(`edit-team-${capId}`) || cap.identification.teamLeague;
+      cap.identification.styleSilhouette = getVal(`edit-style-${capId}`) || cap.identification.styleSilhouette;
+      cap.identification.closureType = getVal(`edit-closure-${capId}`) || cap.identification.closureType;
+      cap.identification.material = getVal(`edit-material-${capId}`) || cap.identification.material;
+      cap.identification.brimInsert = getVal(`edit-brim-${capId}`) || cap.identification.brimInsert;
+      cap.identification.designTypography = getVal(`edit-design-${capId}`) || cap.identification.designTypography;
+      cap.identification.history = getVal(`edit-history-${capId}`) || cap.identification.history;
+
+      cap.isEditingManual = false;
+      cap.status = 'verified';
+      cap.careMaterialOverride = cap.identification.material;
+      cap.careBrimManual = cap.identification.brimInsert || '';
+      cap.valuation = null;
+      cap.careSop = null;
+
+      renderStage1();
+      updateWizardNavigation();
+      showToast('Perubahan disimpan & topi berstatus Terverifikasi!', 'success');
+    }
+
+    // =========================================================================
+    // 8. RENDER STAGE 1 (SESUAI DESAIN TAMPAK TAHAP 1 + RESPONSIF ANDROID)
+    // =========================================================================
+    function renderStage1() {
+      const count = appState.caps.length;
+      document.getElementById('batch-counter-badge').textContent = `${count} / ${MAX_CAPS} Topi`;
+
+      const previewSection = document.getElementById('preview-grid-section');
+      const previewGrid = document.getElementById('preview-gallery-grid');
+      const previewCountEl = document.getElementById('preview-gallery-count');
+      const container = document.getElementById('caps-queue-container');
+      const proceedBar = document.getElementById('stage1-proceed-bar');
+
+      if (count === 0) {
+        previewSection.classList.add('hidden');
+        previewGrid.innerHTML = '';
+        proceedBar.classList.add('hidden');
+        container.innerHTML = `
+          <div id="empty-queue-state" class="text-center py-12 sm:py-14 px-4 rounded-2xl border border-slate-800/80 bg-slate-900/40">
+            <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-slate-800/80 mx-auto flex items-center justify-center mb-3 text-slate-500">
+              <i data-lucide="hard-hat" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm sm:text-base text-slate-200">Belum Ada Topi dalam Antrean</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto leading-relaxed">
+              Unggah foto/video topi di atas, jepret langsung lewat kamera HP, atau klik <strong>"Tambah Sampel Demo"</strong> untuk mencoba analisis Google AI Online.
+            </p>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      previewSection.classList.remove('hidden');
+      previewCountEl.textContent = count;
+
+      previewGrid.innerHTML = appState.caps.map((cap, idx) => {
+        const num = idx + 1;
+        const isVerified = cap.status === 'verified';
+        const isAnalyzing = cap.status === 'analyzing';
+        const isAnalyzed = cap.status === 'analyzed';
+
+        const statusPill = isVerified
+          ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 font-extrabold text-[10px]">VALID</span>`
+          : isAnalyzing
+            ? `<span class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-extrabold text-[10px] animate-pulse">AI...</span>`
+            : isAnalyzed
+              ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/90 text-slate-950 font-extrabold text-[10px]">CEK</span>`
+              : `<span class="px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-200 font-bold text-[10px]">SIAP</span>`;
+
+        const thumbMedia = cap.mediaType === 'video'
+          ? `<video src="${cap.previewUrl}" controls playsinline muted class="w-full h-full object-cover bg-black"></video>`
+          : `<img src="${cap.previewUrl}" alt="Topi #${num}" onclick="openLightbox('${cap.id}')" class="w-full h-full object-cover cursor-zoom-in group-hover:scale-105 transition duration-300" />`;
+
+        return `
+          <div class="group rounded-xl border ${isVerified ? 'border-emerald-500/60' : 'border-slate-700/90'} bg-slate-950 overflow-hidden flex flex-col shadow-md">
+            <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden">
+              ${thumbMedia}
+              <div class="absolute top-2 left-2 flex items-center gap-1 pointer-events-none">
+                <span class="px-2 py-0.5 rounded-md bg-slate-950/85 text-amber-400 font-display font-extrabold text-[10px] border border-slate-700/80">#${num}</span>
+                ${statusPill}
+              </div>
+              <div class="absolute top-2 right-2 flex items-center gap-1">
+                <button type="button" onclick="openLightbox('${cap.id}')" class="p-1.5 rounded-lg bg-slate-950/85 hover:bg-amber-500 text-slate-200 hover:text-slate-950 border border-slate-700/80 transition" title="Perbesar">
+                  <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="removeCapItem('${cap.id}')" class="p-1.5 rounded-lg bg-slate-950/85 hover:bg-rose-500 text-slate-200 hover:text-white border border-slate-700/80 transition" title="Hapus">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <div class="p-2 sm:p-2.5 flex-1 flex flex-col justify-between gap-1">
+              <p class="text-[11px] font-semibold text-slate-200 truncate" title="${escapeHtml(cap.fileName)}">${escapeHtml(cap.fileName)}</p>
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>${cap.mediaType === 'video' ? 'Video' : 'Foto'} • ${escapeHtml(cap.fileSizeText || '')}</span>
+                ${cap.durationText ? `<span class="text-emerald-400 font-semibold">${escapeHtml(cap.durationText)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const verifiedCount = appState.caps.filter(c => c.status === 'verified').length;
+      const readyToVerifyCount = appState.caps.filter(c => (c.status === 'analyzed' || c.status === 'verified') && c.identification).length;
+      proceedBar.classList.remove('hidden');
+      document.getElementById('verified-count-text').textContent = `${verifiedCount} Terverifikasi • ${readyToVerifyCount} dari ${count} Topi Siap Tahap 2`;
+      document.getElementById('btn-to-stage-2').disabled = readyToVerifyCount === 0;
+
+      container.innerHTML = appState.caps.map((cap, index) => {
+        const num = index + 1;
+        const isVerified = cap.status === 'verified';
+        const isAnalyzing = cap.status === 'analyzing';
+        const hasId = Boolean(cap.identification);
+        const filledHintsCount = Object.values(cap.hints || {}).filter(v => v && v.trim()).length;
+
+        const borderClass = isVerified
+          ? 'border-emerald-500/50 bg-slate-900/95'
+          : hasId
+            ? 'border-amber-500/40 bg-slate-900/90'
+            : 'border-slate-800 bg-slate-900/80';
+
+        const statusBadge = isVerified
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Terverifikasi Valid</span>`
+          : isAnalyzing
+            ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40"><i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> AI Online...</span>`
+            : hasId
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30"><i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Menunggu Verifikasi</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25"><span id="hint-count-${cap.id}">${filledHintsCount} Kolom Terisi</span> • Siap Analisis</span>`;
+
+        const mediaHtml = cap.mediaType === 'video'
+          ? `<video src="${cap.previewUrl}" controls muted playsinline class="w-full aspect-[4/3] object-cover rounded-xl bg-black border border-slate-800"></video>`
+          : `<div class="relative group rounded-xl overflow-hidden border border-slate-800 bg-slate-950 aspect-[4/3]">
+               <img src="${cap.previewUrl}" alt="Topi #${num}" onclick="openLightbox('${cap.id}')" class="w-full h-full object-cover cursor-zoom-in" />
+               <button type="button" onclick="openLightbox('${cap.id}')" class="absolute bottom-2.5 right-2.5 px-2.5 py-1.5 rounded-lg bg-slate-950/85 hover:bg-amber-500 text-slate-200 hover:text-slate-950 text-[11px] font-semibold flex items-center gap-1 border border-slate-700 transition">
+                 <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> Perbesar
+               </button>
+             </div>`;
+
+        // Kolom Identifikasi Awal / Petunjuk Bantuan (Sesuai Desain Tampak Tahap 1)
+        const initialHintsFormHtml = `
+          <div class="p-3.5 sm:p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                Kolom Identifikasi Awal / Petunjuk AI (Opsional)
+              </span>
+              <span class="text-[10px] text-amber-400 font-medium">Bisa langsung analisis tanpa mengisi</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Brand / Tulisan Tag</label>
+                <input type="text" oninput="updateCapHint('${cap.id}', 'brand', this.value)" value="${escapeHtml(cap.hints.brand)}" placeholder="Contoh: Sports Specialties, New Era..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Model / Tim / Patch Logo</label>
+                <input type="text" oninput="updateCapHint('${cap.id}', 'team', this.value)" value="${escapeHtml(cap.hints.team)}" placeholder="Contoh: LA Lakers Pinstripe, Chicago Bulls..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Perkiraan Era / Tahun / Made In</label>
+                <input type="text" oninput="updateCapHint('${cap.id}', 'style', this.value)" value="${escapeHtml(cap.hints.style)}" placeholder="Contoh: 1990s Made in USA, Modern..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Bahan / Material Kain</label>
+                <input type="text" oninput="updateCapHint('${cap.id}', 'material', this.value)" value="${escapeHtml(cap.hints.material)}" placeholder="Contoh: 100% Wool, Cotton Twill, Corduroy..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Catatan Tambahan / Narasi Ciri Khusus</label>
+              <input type="text" oninput="updateCapHint('${cap.id}', 'notes', this.value)" value="${escapeHtml(cap.hints.notes)}" placeholder="Contoh: Underbrim hijau, kancing snapback emboss, dapat dari thrift..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button type="button" onclick="analyzeSingleCap('${cap.id}', ${hasId})" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow transition">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>${hasId ? 'Analisis Ulang AI Online' : 'Analisis AI Online Sekarang'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        let rightBodyHtml = '';
+        if (isAnalyzing) {
+          rightBodyHtml = `
+            <div class="h-full flex flex-col items-center justify-center py-10 text-center">
+              <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mb-3">
+                <i data-lucide="sparkles" class="w-5 h-5 text-amber-400 animate-spin"></i>
+              </div>
+              <p class="text-sm font-bold text-white">Google AI Online Sedang Mengidentifikasi Topi #${num}...</p>
+              <p class="text-xs text-slate-400 mt-1">Mencocokkan bordir, siluet crown, tag era produksi & database pencarian terkini.</p>
+            </div>
+          `;
+        } else if (!hasId) {
+          rightBodyHtml = initialHintsFormHtml;
+        } else if (cap.isEditingManual) {
+          const id = cap.identification;
+          rightBodyHtml = `
+            <div class="space-y-3 bg-slate-950/80 p-4 rounded-xl border border-amber-500/40">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Manual Detail & Historis Topi #${num}
+                </h4>
+                <button type="button" onclick="toggleManualEdit('${cap.id}')" class="text-xs text-slate-400 hover:text-white">Batal</button>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nama Artikel Topi Lengkap</label>
+                <input type="text" id="edit-article-${cap.id}" value="${escapeHtml(id.articleName)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Merk / Tag</label>
+                  <input type="text" id="edit-brand-${cap.id}" value="${escapeHtml(id.brandTag)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Tim / Liga / Koleksi</label>
+                  <input type="text" id="edit-team-${cap.id}" value="${escapeHtml(id.teamLeague)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Style / Siluet</label>
+                  <input type="text" id="edit-style-${cap.id}" value="${escapeHtml(id.styleSilhouette)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Jenis Setelan (Closure)</label>
+                  <input type="text" id="edit-closure-${cap.id}" value="${escapeHtml(id.closureType)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Bahan Utama</label>
+                  <input type="text" id="edit-material-${cap.id}" value="${escapeHtml(id.material)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Struktur Visor / Brim</label>
+                  <input type="text" id="edit-brim-${cap.id}" value="${escapeHtml(id.brimInsert)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Desain / Tipografi</label>
+                <input type="text" id="edit-design-${cap.id}" value="${escapeHtml(id.designTypography)}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Historis & Latar Belakang Topi</label>
+                <textarea id="edit-history-${cap.id}" rows="3" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none">${escapeHtml(id.history)}</textarea>
+              </div>
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="saveManualEdit('${cap.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan & Kunci Valid
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          const id = cap.identification;
+          rightBodyHtml = `
+            <div class="space-y-4">
+              <!-- Panel Koreksi / Petunjuk Tambahan di atas hasil AI (sesuai Tampak Tahap 1) -->
+              ${cap.showReanalyzeForm ? initialHintsFormHtml : ''}
+
+              <!-- Box Hasil Identifikasi AI -->
+              <div class="p-4 rounded-xl bg-slate-950/75 border border-emerald-500/35 space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                    <i data-lucide="check-square" class="w-4 h-4"></i>
+                    Hasil Identifikasi Google AI Online (Dapat Diedit Sebelum Lanjut Tahap 2)
+                  </span>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Nama Artikel Lengkap</span>
+                  <h3 class="font-display text-sm sm:text-base font-bold text-white mt-0.5 leading-snug">${escapeHtml(id.articleName)}</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                  <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-[10px] uppercase text-slate-500 font-semibold block">Brand / Tag</span>
+                    <span class="text-slate-200 font-medium">${escapeHtml(id.brandTag)}</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-[10px] uppercase text-slate-500 font-semibold block">Siluet / Model</span>
+                    <span class="text-slate-200 font-medium">${escapeHtml(id.styleSilhouette)}</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-[10px] uppercase text-slate-500 font-semibold block">Tim / Liga / Koleksi</span>
+                    <span class="text-slate-200 font-medium">${escapeHtml(id.teamLeague)}</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-[10px] uppercase text-slate-500 font-semibold block">Jenis Bahan / Tekstil</span>
+                    <span class="text-slate-200 font-medium">${escapeHtml(id.material)}</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-[10px] uppercase text-slate-500 font-semibold block">Setelan / Closure</span>
+                    <span class="text-slate-200 font-medium">${escapeHtml(id.closureType)}</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-[10px] uppercase text-slate-500 font-semibold block">Desain / Tipografi</span>
+                    <span class="text-slate-200 font-medium">${escapeHtml(id.designTypography)}</span>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20">
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-amber-300 mb-1">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Historis & Latar Belakang Topi
+                  </div>
+                  <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(id.history)}</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="toggleReanalyzeForm('${cap.id}')" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                      <span>${cap.showReanalyzeForm ? 'Tutup Form Koreksi' : 'Salah / Tambah Petunjuk'}</span>
+                    </button>
+                    <button type="button" onclick="toggleManualEdit('${cap.id}')" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                      <i data-lucide="edit-3" class="w-3.5 h-3.5 text-amber-400"></i>
+                      <span>Edit Manual</span>
+                    </button>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <button type="button" onclick="verifyCapCorrect('${cap.id}')" class="px-3.5 py-2.5 rounded-xl ${isVerified ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50' : 'bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40'} font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                      <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                      <span>${isVerified ? 'Terverifikasi' : 'Kunci Valid'}</span>
+                    </button>
+                    <button type="button" onclick="verifyAndGoStage2('${cap.id}')" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow transition">
+                      <span>Valuasi Topi Ini</span>
+                      <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-2xl border ${borderClass} p-4 sm:p-5 shadow-lg transition">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-800/80">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-400 font-display font-extrabold text-xs shrink-0">
+                  #${num}
+                </span>
+                <span class="text-xs text-slate-300 font-medium truncate">${escapeHtml(cap.fileName)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${statusBadge}
+                <button type="button" onclick="removeCapItem('${cap.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Hapus">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+              <div class="lg:col-span-4">
+                ${mediaHtml}
+                <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400 px-1">
+                  <span>${cap.mediaType === 'video' ? 'Video' : 'Gambar'} • ${escapeHtml(cap.fileSizeText || '')}${cap.durationText ? ' • ' + escapeHtml(cap.durationText) : ''}</span>
+                  <span>Slot ${num}/${MAX_CAPS}</span>
+                </div>
+              </div>
+              <div class="lg:col-span-8">
+                ${rightBodyHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 9. TAHAP 2: GRADING SYSTEM, VALUASI PASAR & CHAT INTERAKTIF
+    // =========================================================================
+    function selectCapConditionGrade(capId, gradeCode) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap) return;
+      cap.conditionGrade = gradeCode;
+      if (gradeCode !== 'MINUS') {
+        loadValuationForCap(capId, true);
+      } else {
+        renderStage2Content();
+      }
+    }
+
+    function updateCapMinusDetail(capId, partKey, value) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap) return;
+      if (!cap.minusDetails) {
+        cap.minusDetails = { brim: '', crown: '', snapback: '', sweatband: '', topButton: '' };
+      }
+      cap.minusDetails[partKey] = value;
+    }
+
+    async function loadValuationForCap(capId, forceRefresh = false) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap || !cap.identification) return;
+      if (cap.valuation && !forceRefresh) return;
+
+      cap.valuationLoading = true;
+      renderStage2Content();
+
+      const id = cap.identification;
+      const gradeObj = GRADING_SYSTEM_OPTIONS.find(g => g.code === cap.conditionGrade) || GRADING_SYSTEM_OPTIONS[3];
+      const conditionFullText = getConditionContextText(cap);
+
+      const prompt = `Anda adalah analis pasar sekunder headwear internasional & Indonesia (eBay Sold Listings, Grailed, Depop, StockX, Tokopedia, Shopee, Carousell, Instagram Auction) yang terhubung dengan pencarian web Google Search real-time tahun 2026.
+Lakukan analisis kelangkaan, minat pasar, likuiditas, valuasi harga beli & resale terupdate 2026, serta strategi penjualan untuk topi terverifikasi berikut DENGAN MEMPERHITUNGKAN FOTO ASLI TOPI DAN TINGKAT KONDISI (GRADING SYSTEM) SECARA AKURAT:
+
+DATA ARTIKEL TOPI:
+- Nama Artikel: ${id.articleName}
+- Merk / Tag: ${id.brandTag}
+- Tim / Liga: ${id.teamLeague}
+- Style: ${id.styleSilhouette}
+- Setelan: ${id.closureType}
+- Bahan: ${id.material}
+- Desain: ${id.designTypography}
+- Historis: ${id.history}
+
+TINGKATAN KONDISI (GRADING SYSTEM) DIPILIH USER:
+- Grade Kondisi: ${conditionFullText}
+- Panduan Kalibrasi Harga:
+  * BNWT = 100% nilai puncak (baru lengkap tag pabrik).
+  * BNWOT = turun 5%–15% di bawah BNWT.
+  * Like New = 70%–85% dari harga baru BNWT.
+  * Good / Used = bekas pemakaian normal tanpa kerusakan struktural (~45%–68% dari BNWT).
+  * Minus = ada cacat fisik sesuai rincian user (Brim, Crown, Snapback, Sweatband, Kancing Topi), sesuaikan diskon harga beli & resale secara realistis berdasarkan tingkat keparahan defek tersebut.
+
+Kembalikan HANYA JSON valid dengan struktur persis berikut:
+{
+  "evaluatedGrade": "${gradeObj.name}",
+  "rarityScore": 85,
+  "rarityLabel": "Common / Uncommon / Rare / Grail",
+  "rarityReason": "Alasan tingkat kelangkaan berdasarkan tag, era, dan variasi desain",
+  "demandScore": 82,
+  "demandLabel": "Rendah / Sedang / Tinggi / Sangat Tinggi",
+  "demandReason": "Alasan minat kolektor dan pasar streetwear saat ini",
+  "liquidityScore": 80,
+  "liquidityLabel": "Lambat / Moderat / Cepat / Sangat Cepat",
+  "liquidityReason": "Seberapa cepat dan mudah topi ini laku terjual di pasar pada kondisi ${gradeObj.code}",
+  "buyPriceBest": { "idr": "Rp...", "usd": "$...", "note": "Modal beli paling menguntungkan sesuai grade ${gradeObj.code}" },
+  "buyPriceRational": { "idr": "Rp...", "usd": "$...", "note": "Harga beli menguntungkan yang masuk akal dari pedagang lokal/lelang sesuai grade ${gradeObj.code}" },
+  "resalePriceMax": { "idr": "Rp...", "usd": "$...", "note": "Harga resale paling menguntungkan (maksimal margin kolektor) untuk grade ${gradeObj.code}" },
+  "resalePriceStandard": { "idr": "Rp...", "usd": "$...", "note": "Harga resale standar terupdate (realized market value) untuk grade ${gradeObj.code}" },
+  "resalePriceFastMove": { "idr": "Rp...", "usd": "$...", "note": "Harga resale cepat terjual (fast move price) untuk grade ${gradeObj.code}" },
+  "marketplaces": [
+    { "name": "Nama Platform", "region": "Internasional / Lokal Indonesia", "priority": "Margin Maksimal / Likuiditas Tertinggi / Harga Stabil", "method": "Auction / Fix Price / Best Offer", "reason": "Alasan pemilihan platform" }
+  ],
+  "seoTitle": "Judul listing SEO siap pakai dalam bahasa Inggris/Indonesia",
+  "seoDescription": "Deskripsi jualan profesional siap salin yang menjelaskan kondisi ${gradeObj.code} secara transparan"
+}`;
+
+      try {
+        const res = await callGoogleAiOnlineJson({
+          prompt,
+          base64Data: cap.base64Data,
+          mimeType: cap.mimeType,
+          useSearch: true
+        });
+        if (res && res.buyPriceBest && res.resalePriceMax) {
+          cap.valuation = res;
+          showToast('Valuasi pasar online real-time selesai!', 'success');
+        } else {
+          showToast('Gagal mengambil valuasi online. Pastikan internet aktif & API Key Google AI Studio terpasang.', 'error');
+          if (!getEffectiveApiKey()) openApiModal();
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Valuasi online gagal: ' + (err.message || 'Periksa koneksi internet / API Key'), 'error');
+      }
+
+      cap.valuationLoading = false;
+      renderStage2Content();
+    }
+
+    function selectStage2Cap(capId) {
+      appState.activeStage2CapId = capId;
+      renderStage2();
+    }
+
+    function renderStage2() {
+      const verifiedCaps = appState.caps.filter(c => c.status === 'verified');
+      const tabsEl = document.getElementById('stage2-cap-tabs');
+
+      tabsEl.innerHTML = verifiedCaps.map((cap, idx) => {
+        const isActive = cap.id === appState.activeStage2CapId;
+        return `
+          <button type="button" onclick="selectStage2Cap('${cap.id}')" class="flex items-center gap-2 px-3 py-2 rounded-xl border text-left shrink-0 transition ${
+            isActive
+              ? 'bg-emerald-500/15 border-emerald-500/60 text-white'
+              : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+          }">
+            <span class="w-6 h-6 rounded-lg ${isActive ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'} font-bold text-xs flex items-center justify-center">
+              ${idx + 1}
+            </span>
+            <span class="text-xs font-semibold max-w-[175px] sm:max-w-[220px] truncate">${escapeHtml(cap.identification.articleName)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeCap = verifiedCaps.find(c => c.id === appState.activeStage2CapId) || verifiedCaps[0];
+      if (activeCap) {
+        appState.activeStage2CapId = activeCap.id;
+        if (!activeCap.valuation && !activeCap.valuationLoading) {
+          loadValuationForCap(activeCap.id, false);
+        } else {
+          renderStage2Content();
+        }
+      }
+      refreshIcons();
+    }
+
+    function renderStage2Content() {
+      const container = document.getElementById('stage2-content');
+      const cap = appState.caps.find(c => c.id === appState.activeStage2CapId);
+      if (!cap) return;
+
+      const id = cap.identification;
+      const selectedGrade = cap.conditionGrade || 'GOOD_USED';
+      const minus = cap.minusDetails || { brim: '', crown: '', snapback: '', sweatband: '', topButton: '' };
+
+      const gradingCardsHtml = GRADING_SYSTEM_OPTIONS.map(opt => {
+        const isSelected = selectedGrade === opt.code;
+        const isMinusOpt = opt.code === 'MINUS';
+        const activeStyle = isSelected
+          ? isMinusOpt
+            ? 'border-rose-500 bg-rose-500/15 ring-1 ring-rose-500/40'
+            : 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400/40'
+          : 'border-slate-800 bg-slate-950/75 hover:border-slate-700';
+
+        const badgeStyle = isMinusOpt
+          ? 'bg-rose-500/20 text-rose-300 border-rose-500/35'
+          : isSelected
+            ? 'bg-amber-500/20 text-amber-300 border-amber-500/35'
+            : 'bg-slate-800 text-slate-300 border-slate-700';
+
+        return `
+          <button type="button" onclick="selectCapConditionGrade('${cap.id}', '${opt.code}')" class="p-3.5 sm:p-4 rounded-2xl border text-left flex flex-col justify-between transition ${activeStyle}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border ${badgeStyle}">
+                  ${escapeHtml(opt.badge)}
+                </span>
+                <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                  isSelected
+                    ? isMinusOpt ? 'border-rose-400 bg-rose-500' : 'border-amber-400 bg-amber-500'
+                    : 'border-slate-600'
+                }">
+                  ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-slate-950"></span>' : ''}
+                </span>
+              </div>
+              <h4 class="font-display font-bold text-xs sm:text-sm text-white mb-1">${escapeHtml(opt.name)}</h4>
+              <p class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(opt.description)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const minusFormHtml = selectedGrade === 'MINUS' ? `
+        <div class="p-4 sm:p-5 rounded-2xl bg-rose-950/20 border border-rose-500/40 space-y-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-400 shrink-0"></i>
+            <div>
+              <h4 class="text-xs sm:text-sm font-bold text-rose-200">Rincian Manual Bagian yang Minus</h4>
+              <p class="text-[11px] text-slate-400">Isi komponen yang memiliki cacat, kosongkan yang mulus.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-rose-200 mb-1">1. Brim (Visor)</label>
+              <input type="text" oninput="updateCapMinusDetail('${cap.id}', 'brim', this.value)" value="${escapeHtml(minus.brim)}" placeholder="cth: Patah tengah / noda" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-rose-500/35 text-xs text-white focus:border-rose-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-rose-200 mb-1">2. Crown (Mahkota)</label>
+              <input type="text" oninput="updateCapMinusDetail('${cap.id}', 'crown', this.value)" value="${escapeHtml(minus.crown)}" placeholder="cth: Sunfaded / pinhole" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-rose-500/35 text-xs text-white focus:border-rose-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-rose-200 mb-1">3. Snapback / Strap</label>
+              <input type="text" oninput="updateCapMinusDetail('${cap.id}', 'snapback', this.value)" value="${escapeHtml(minus.snapback)}" placeholder="cth: Retak 2 lubang" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-rose-500/35 text-xs text-white focus:border-rose-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-rose-200 mb-1">4. Sweatband</label>
+              <input type="text" oninput="updateCapMinusDetail('${cap.id}', 'sweatband', this.value)" value="${escapeHtml(minus.sweatband)}" placeholder="cth: Kuning keringat" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-rose-500/35 text-xs text-white focus:border-rose-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-rose-200 mb-1">5. Kancing Topi</label>
+              <input type="text" oninput="updateCapMinusDetail('${cap.id}', 'topButton', this.value)" value="${escapeHtml(minus.topButton)}" placeholder="cth: Berkarat / lepas" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-rose-500/35 text-xs text-white focus:border-rose-400 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      const topGradingHtml = `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 sm:gap-4">
+          ${cap.mediaType === 'video'
+            ? `<video src="${cap.previewUrl}" muted class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-slate-700 shrink-0"></video>`
+            : `<img src="${cap.previewUrl}" onclick="openLightbox('${cap.id}')" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-slate-700 shrink-0 cursor-zoom-in" />`
+          }
+          <div class="min-w-0">
+            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-400">Artikel Terverifikasi</span>
+            <h3 class="font-display text-sm sm:text-lg font-bold text-white leading-snug">${escapeHtml(id.articleName)}</h3>
+            <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">${escapeHtml(id.brandTag)} • ${escapeHtml(id.styleSilhouette)} • ${escapeHtml(id.material)}</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/95 border border-amber-500/40 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+          <div class="pb-3 border-b border-slate-800">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold mb-1">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i>
+              Langkah Awal Tahap 2 • Penentuan Grade Fisik
+            </div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-white">Susunan Tingkatan Kondisi (Grading System) Topi</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Pilih tingkatan kondisi fisik topi saat ini sebelum menghitung estimasi Harga Beli & Harga Resale.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
+            ${gradingCardsHtml}
+          </div>
+
+          ${minusFormHtml}
+
+          <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-slate-800/80">
+            <div class="text-xs text-slate-300">
+              Grade terpilih: <strong class="text-amber-300">${escapeHtml((GRADING_SYSTEM_OPTIONS.find(g => g.code === selectedGrade) || GRADING_SYSTEM_OPTIONS[3]).name)}</strong>
+            </div>
+            <button type="button" onclick="loadValuationForCap('${cap.id}', true)" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition">
+              <i data-lucide="calculator" class="w-4 h-4"></i>
+              <span>${cap.valuation ? 'Perbarui Valuasi Berdasarkan Kondisi' : 'Hitung Valuasi Harga & Analisis Pasar'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (cap.valuationLoading) {
+        container.innerHTML = topGradingHtml + `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-10 sm:p-12 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 mx-auto flex items-center justify-center mb-3">
+              <i data-lucide="bar-chart-3" class="w-6 h-6 text-emerald-400 animate-pulse"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm sm:text-base text-white">Menghitung Valuasi Pasar Google AI Online...</h3>
+            <p class="text-xs text-slate-400 mt-1">Mengkalibrasi harga pasar Indonesia & Internasional terupdate.</p>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      if (!cap.valuation) {
+        container.innerHTML = topGradingHtml + `
+          <div class="bg-slate-900/70 border border-dashed border-slate-700 rounded-2xl p-8 sm:p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/25 mx-auto flex items-center justify-center mb-3 text-amber-400">
+              <i data-lucide="sliders-horizontal" class="w-6 h-6"></i>
+            </div>
+            <h4 class="font-display font-bold text-sm sm:text-base text-white">Pilih Tingkatan Kondisi di Atas untuk Menampilkan Valuasi</h4>
+            <p class="text-xs text-slate-400 mt-1 max-w-lg mx-auto leading-relaxed">
+              Pilih salah satu dari 5 tingkatan kondisi (<strong>BNWT, BNWOT, Like New, Good/Used, atau Minus</strong>), lalu tekan tombol <strong>"Hitung Valuasi Harga & Analisis Pasar"</strong>.
+            </p>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      const v = cap.valuation;
+
+      const metricCard = (title, score, label, reason, accentColor) => `
+        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold text-slate-400">${title}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${accentColor}">${escapeHtml(label)}</span>
+            </div>
+            <div class="flex items-end gap-2 mb-2">
+              <span class="font-display text-2xl font-extrabold text-white">${Number(score) || 75}</span>
+              <span class="text-xs text-slate-500 mb-1">/ 100</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden mb-3">
+              <div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400" style="width: ${Math.min(100, Math.max(10, Number(score) || 75))}%"></div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(reason)}</p>
+        </div>
+      `;
+
+      const chatHtml = cap.chatHistory.length === 0
+        ? `<div class="text-center py-6 text-xs text-slate-500">Belum ada percakapan. Pilih tombol topik cepat di bawah atau ketik pertanyaan Anda seputar topi ini.</div>`
+        : cap.chatHistory.map(m => `
+            <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[88%] sm:max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                m.role === 'user'
+                  ? 'bg-amber-500 text-slate-950 font-medium'
+                  : 'bg-slate-800/90 text-slate-200 border border-slate-700/80'
+              }">
+                ${escapeHtml(m.text).replace(/\n/g, '<br>')}
+              </div>
+            </div>
+          `).join('');
+
+      const vSourcesHtml = (v._groundingSources && v._groundingSources.length)
+        ? `<div class="w-full pt-1.5 mt-1 border-t border-emerald-500/20 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
+            <span class="text-emerald-400 font-semibold">Referensi Live Search:</span>
+            ${v._groundingSources.map(src => `<a href="${escapeHtml(src.uri)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-300 truncate max-w-[200px]">${escapeHtml(src.title)}</a>`).join(' • ')}
+          </div>`
+        : '';
+
+      container.innerHTML = topGradingHtml + `
+        <div class="px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-emerald-200 font-semibold flex items-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span>Hasil Valuasi Disesuaikan untuk Kondisi: <strong>${escapeHtml(v.evaluatedGrade || getConditionContextText(cap))}</strong></span>
+          </span>
+          <span class="text-[11px] font-semibold text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+            ${escapeHtml(v._aiEngine || 'Google AI Online')}
+          </span>
+          ${vSourcesHtml}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+          ${metricCard('Tingkat Kelangkaan (Rarity)', v.rarityScore, v.rarityLabel, v.rarityReason, 'bg-amber-500/20 text-amber-300 border border-amber-500/30')}
+          ${metricCard('Minat Pasar (Demand)', v.demandScore, v.demandLabel, v.demandReason, 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30')}
+          ${metricCard('Likuiditas (Kecepatan Terjual)', v.liquidityScore, v.liquidityLabel, v.liquidityReason, 'bg-sky-500/20 text-sky-300 border border-sky-500/30')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
+              <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h4 class="font-display font-bold text-sm text-white">Estimasi Harga Beli (Modal Kulakan)</h4>
+                <p class="text-[11px] text-slate-400">Acuan batas tawar & modal masuk reseller</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 sm:p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold text-emerald-300">1. Harga Beli Paling Menguntungkan</span>
+                <span class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-md shrink-0">${escapeHtml(v.buyPriceBest.usd)}</span>
+              </div>
+              <div class="font-display text-base sm:text-lg font-extrabold text-white">${escapeHtml(v.buyPriceBest.idr)}</div>
+              <p class="text-xs text-slate-300 mt-1">${escapeHtml(v.buyPriceBest.note)}</p>
+            </div>
+
+            <div class="p-3.5 sm:p-4 rounded-xl bg-slate-950/80 border border-slate-800">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold text-amber-300">2. Harga Beli Menguntungkan yang Masuk Akal</span>
+                <span class="text-[11px] font-semibold text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md shrink-0">${escapeHtml(v.buyPriceRational.usd)}</span>
+              </div>
+              <div class="font-display text-base sm:text-lg font-extrabold text-white">${escapeHtml(v.buyPriceRational.idr)}</div>
+              <p class="text-xs text-slate-400 mt-1">${escapeHtml(v.buyPriceRational.note)}</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <i data-lucide="badge-dollar-sign" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h4 class="font-display font-bold text-sm text-white">Estimasi Harga Resale (Harga Jual)</h4>
+                <p class="text-[11px] text-slate-400">Berdasarkan riset pasar lokal & global terupdate</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-amber-300">1. Harga Resale Paling Menguntungkan (Max Margin)</span>
+                <span class="text-[11px] font-semibold text-amber-300 shrink-0">${escapeHtml(v.resalePriceMax.usd)}</span>
+              </div>
+              <div class="font-display text-base sm:text-lg font-extrabold text-white mt-0.5">${escapeHtml(v.resalePriceMax.idr)}</div>
+              <p class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(v.resalePriceMax.note)}</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-200">2. Harga Resale Standar Terupdate (Market Value)</span>
+                <span class="text-[11px] font-semibold text-slate-400 shrink-0">${escapeHtml(v.resalePriceStandard.usd)}</span>
+              </div>
+              <div class="font-display text-base sm:text-lg font-extrabold text-white mt-0.5">${escapeHtml(v.resalePriceStandard.idr)}</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(v.resalePriceStandard.note)}</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-sky-300">3. Harga Resale Cepat Terjual (Fast Move Price)</span>
+                <span class="text-[11px] font-semibold text-sky-300 shrink-0">${escapeHtml(v.resalePriceFastMove.usd)}</span>
+              </div>
+              <div class="font-display text-base sm:text-lg font-extrabold text-white mt-0.5">${escapeHtml(v.resalePriceFastMove.idr)}</div>
+              <p class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(v.resalePriceFastMove.note)}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+          <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="store" class="w-4 h-4 text-amber-400"></i>
+              <h4 class="font-display font-bold text-sm text-white">Prioritas Marketplace & Medsos</h4>
+            </div>
+            <div class="space-y-2.5">
+              ${(v.marketplaces || []).map((mp, i) => `
+                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 font-bold text-[11px] flex items-center justify-center">${i + 1}</span>
+                      <span class="text-xs font-bold text-white">${escapeHtml(mp.name)}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${escapeHtml(mp.region)}</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">${escapeHtml(mp.reason)}</p>
+                  </div>
+                  <div class="sm:text-right shrink-0">
+                    <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
+                      ${escapeHtml(mp.priority)}
+                    </span>
+                    <div class="text-[11px] text-slate-400 mt-1">Metode: ${escapeHtml(mp.method)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i>
+                <h4 class="font-display font-bold text-sm text-white">Copywriting Listing Siap Salin</h4>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-semibold text-slate-400">Judul Listing SEO</span>
+                  <button type="button" onclick="copyTextToClipboard(document.getElementById('seo-title-${cap.id}').textContent, 'Judul Listing')" class="text-[11px] text-amber-400 hover:underline flex items-center gap-1">
+                    <i data-lucide="copy" class="w-3 h-3"></i> Salin
+                  </button>
+                </div>
+                <div id="seo-title-${cap.id}" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-white">${escapeHtml(v.seoTitle)}</div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-semibold text-slate-400">Deskripsi Jualan</span>
+                  <button type="button" onclick="copyTextToClipboard(document.getElementById('seo-desc-${cap.id}').textContent, 'Deskripsi Listing')" class="text-[11px] text-amber-400 hover:underline flex items-center gap-1">
+                    <i data-lucide="copy" class="w-3 h-3"></i> Salin
+                  </button>
+                </div>
+                <div id="seo-desc-${cap.id}" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 leading-relaxed">${escapeHtml(v.seoDescription)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/95 border border-amber-500/35 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+          <div class="flex items-center gap-2.5 pb-3 border-b border-slate-800">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <i data-lucide="message-square-sparkles" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-sm text-white">Konsultasi Interaktif AI Khusus Topi Ini</h4>
+              <p class="text-[11px] text-slate-400">Tanyakan legit check, simulasi nego modal, strategi lelang, atau dampak minus</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 sm:gap-2">
+            <button type="button" onclick="sendQuickChat('${cap.id}', 'Bagaimana cara cek keaslian (legit check) tag, jahitan, dan material pada topi ini?')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs transition text-left">
+              🔍 Cek Ciri Keaslian (Legit Check)
+            </button>
+            <button type="button" onclick="sendQuickChat('${cap.id}', 'Buatkan caption menarik untuk lelang Instagram (Open Bid, Kelipatan, Buy It Now) sesuai kondisi topi ini.')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs transition text-left">
+              📣 Buat Caption Lelang IG
+            </button>
+            <button type="button" onclick="sendQuickChat('${cap.id}', 'Kalau penjual menawarkan topi ini di harga modal yang mepet pasar, bagaimana kalimat nego yang efektif dan elegan?')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs transition text-left">
+              🤝 Strategi & Kalimat Nego Modal
+            </button>
+            <button type="button" onclick="sendQuickChat('${cap.id}', 'Bandingkan keuntungan menjual topi ini di eBay luar negeri vs marketplace lokal Indonesia setelah dipotong fee & ongkir.')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs transition text-left">
+              🌍 Komparasi Profit eBay vs Lokal
+            </button>
+          </div>
+
+          <div id="chat-feed-${cap.id}" class="max-h-72 overflow-y-auto space-y-3 p-3.5 sm:p-4 rounded-xl bg-slate-950/90 border border-slate-800">
+            ${chatHtml}
+          </div>
+
+          <form onsubmit="handleChatSubmit(event, '${cap.id}')" class="flex items-center gap-2">
+            <input type="text" id="chat-input-${cap.id}" placeholder="Ketik pertanyaan Anda..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white focus:border-amber-400 focus:outline-none" />
+            <button type="submit" id="chat-send-${cap.id}" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-xs flex items-center gap-1.5 shrink-0 transition min-h-[40px]">
+              <span>Kirim</span>
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </form>
+        </div>
+      `;
+
+      refreshIcons();
+      const feed = document.getElementById(`chat-feed-${cap.id}`);
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    function sendQuickChat(capId, text) {
+      const input = document.getElementById(`chat-input-${capId}`);
+      if (input) {
+        input.value = text;
+        submitChatMessage(capId, text);
+      }
+    }
+
+    function handleChatSubmit(event, capId) {
+      event.preventDefault();
+      const input = document.getElementById(`chat-input-${capId}`);
+      const text = input?.value?.trim();
+      if (!text) return;
+      input.value = '';
+      submitChatMessage(capId, text);
+    }
+
+    async function submitChatMessage(capId, userText) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap) return;
+
+      cap.chatHistory.push({ role: 'user', text: userText });
+      renderStage2Content();
+
+      const sendBtn = document.getElementById(`chat-send-${capId}`);
+      if (sendBtn) sendBtn.disabled = true;
+
+      const id = cap.identification;
+      const v = cap.valuation;
+      const systemContext = `Anda adalah konsultan ahli bisnis headwear, kolektor topi vintage & streetwear, serta autentikator profesional yang terhubung ke Google AI Online & Live Search 2026.
+Konteks Topi yang sedang dibahas:
+- Artikel: ${id.articleName}
+- Merk/Tag: ${id.brandTag}
+- Tim/Liga: ${id.teamLeague}
+- Siluet: ${id.styleSilhouette} | Closure: ${id.closureType}
+- Bahan: ${id.material} | Brim: ${id.brimInsert}
+- Historis: ${id.history}
+- Kondisi Grading System: ${getConditionContextText(cap)}
+- Kelangkaan: ${v.rarityLabel} (${v.rarityScore}/100), Minat: ${v.demandLabel}, Likuiditas: ${v.liquidityLabel}
+- Harga Beli Ideal: ${v.buyPriceBest.idr} | Rasional: ${v.buyPriceRational.idr}
+- Harga Resale Max: ${v.resalePriceMax.idr} | Standar: ${v.resalePriceStandard.idr} | Fast Move: ${v.resalePriceFastMove.idr}
+
+Jawab pertanyaan user dengan bahasa Indonesia yang tajam, praktis, jujur sesuai kondisi pasar nyata, dan langsung ke inti solusi.`;
+
+      try {
+        const aiReply = await callGoogleAiOnlineChat(systemContext, cap.chatHistory.slice(0, -1), userText);
+        if (aiReply) {
+          cap.chatHistory.push({ role: 'model', text: aiReply });
+        } else {
+          cap.chatHistory.push({
+            role: 'model',
+            text: '⚠️ Koneksi ke Agent AI Online gagal. Pastikan jaringan internet aktif dan API Key Google AI Studio sudah diisi pada tombol pengaturan di pojok kanan atas.'
+          });
+          if (!getEffectiveApiKey()) openApiModal();
+        }
+      } catch (err) {
+        cap.chatHistory.push({
+          role: 'model',
+          text: '⚠️ Terjadi gangguan koneksi online ke Agent AI: ' + (err.message || 'Silakan coba kirim ulang.')
+        });
+      }
+
+      renderStage2Content();
+    }
+
+    function generateSimulatedChatReply(cap, q) {
+      const lower = q.toLowerCase();
+      const id = cap.identification;
+      const v = cap.valuation;
+      if (lower.includes('keaslian') || lower.includes('legit')) {
+        return `Untuk memverifikasi keaslian ${id.articleName} (${id.brandTag}):\n1. Periksa kerapatan bordiran depan: huruf dan logo asli memiliki rajutan padat tanpa benang lompat antar-huruf.\n2. Cek pita pelapis dalam (seam tape) & sweatband: cetakan merek pada pita pelapis harus tajam (tidak melar/bleeding) dan jahitan rantai rapi.\n3. Periksa label dalam (wash tag / brand tag): pastikan bahan label tenun/kain sesuai era produksinya dan tidak menggunakan plastik kaku mengkilap murah.`;
+      }
+      if (lower.includes('lelang') || lower.includes('caption')) {
+        return `Berikut draf caption lelang Instagram siap pakai:\n\n🔥 LELANG KOLEKTOR 🔥\n${id.articleName}\n• Tag: ${id.brandTag}\n• Bahan: ${id.material}\n• Kondisi: ${getConditionContextText(cap)}\n\n💰 Open Bid (OB): Rp250.000\n📈 Kelipatan: Rp25.000\n⚡ Buy It Now (BIN): ${v.resalePriceMax.idr.split('–')[0].trim()}\n⏰ Close: Malam ini pukul 21.00 WIB (Snipe 5 menit)\n📦 Pengiriman aman pakai box!`;
+      }
+      if (lower.includes('nego')) {
+        return `Strategi nego efektif untuk modal ${id.articleName}:\nGunakan teknik anchoring harga bulat beserta ongkir agar penjual melihat keseriusan Anda tanpa drama.\nContoh kalimat: "Izin masuk di angka ${v.buyPriceRational.idr.split('–')[0].trim()} + ongkir ya bang, siap transfer sekarang kalau masuk. Kalau belum masuk, santai aja bang 🙏"`;
+      }
+      return `Untuk ${id.articleName}, batas modal aman agar tetap untung adalah ${v.buyPriceBest.idr} (grosir) hingga ${v.buyPriceRational.idr} (eceran). Jika ingin margin puncak, pasarkan di eBay/Grailed di kisaran ${v.resalePriceMax.usd}, sedangkan untuk perputaran kas cepat di Indonesia pasang harga Fast Move di ${v.resalePriceFastMove.idr}.`;
+    }
+
+    // =========================================================================
+    // 10. TAHAP 3: SOP PENYIMPANAN, PERAWATAN & PENCUCIAN BERBASIS MATERIAL
+    // =========================================================================
+    async function loadCareSopForCap(capId, forceRefresh = false) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap || !cap.identification) return;
+      if (cap.careSop && !forceRefresh) return;
+
+      const selectedMaterial = cap.careMaterialOverride || cap.identification.material || MATERIAL_OPTIONS[0];
+      const manualBrim = (cap.careBrimManual || '').trim() || 'Belum diisi spesifik oleh pengguna (perlakukan hati-hati seperti visor sensitif air)';
+
+      cap.careLoading = true;
+      renderStage3Content();
+
+      const prompt = `Anda adalah spesialis konservasi tekstil dan restorative headwear specialist yang terhubung dengan pencarian web Google Search terkini (tahun 2026).
+Susun Standar Operasional Prosedur (SOP) instruksi kerja penyimpanan, perawatan, dan pencucian yang terbukti aman secara ilmiah khusus untuk topi ini berdasarkan foto dan spesifikasi terverifikasi berikut:
+- Nama Artikel: ${cap.identification.articleName}
+- Brand / Pabrikan Tag: ${cap.identification.brandTag}
+- Siluet & Closure: ${cap.identification.styleSilhouette} (${cap.identification.closureType})
+- Detail Bordir / Patch: ${cap.identification.designTypography}
+- Tingkat Kondisi Saat Ini: ${getConditionContextText(cap)}
+- Jenis Bahan Utama: ${selectedMaterial}
+- Struktur Dalam Visor / Brim (Input Manual User): ${manualBrim}
+
+Kembalikan HANYA JSON valid dengan struktur persis berikut:
+{
+  "materialSummary": "Bahan Utama: ${selectedMaterial} • Struktur Dalam Visor/Brim: ${manualBrim}",
+  "riskLevel": "Tingkat kehati-hatian penanganan material & brim ini",
+  "recommendedCleaners": [
+    { "name": "Nama bahan pencuci / alat aman", "usage": "Takaran & fungsi spesifik sesuai bahan dan struktur brim" }
+  ],
+  "forbiddenChemicals": [
+    "Bahan kimia / metode terlarang beserta risiko kerusakannya"
+  ],
+  "washingSteps": [
+    "Langkah 1: ...",
+    "Langkah 2: ..."
+  ],
+  "dryingAndShaping": [
+    "Langkah 1: ...",
+    "Langkah 2: ..."
+  ],
+  "storageSOP": [
+    "Langkah 1: ...",
+    "Langkah 2: ..."
+  ]
+}`;
+
+      try {
+        const res = await callGoogleAiOnlineJson({
+          prompt,
+          base64Data: cap.base64Data,
+          mimeType: cap.mimeType,
+          useSearch: true
+        });
+        if (res && Array.isArray(res.washingSteps) && Array.isArray(res.recommendedCleaners)) {
+          cap.careSop = res;
+          showToast('SOP Perawatan Tekstil Online selesai disusun!', 'success');
+        } else {
+          showToast('Gagal menyusun SOP online. Periksa koneksi internet & API Key Google AI Studio.', 'error');
+          if (!getEffectiveApiKey()) openApiModal();
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Penyusunan SOP online gagal: ' + (err.message || 'Periksa koneksi internet / API Key'), 'error');
+      }
+
+      cap.careLoading = false;
+      renderStage3Content();
+    }
+
+    function selectStage3Cap(capId) {
+      appState.activeStage3CapId = capId;
+      renderStage3();
+    }
+
+    function setQuickBrimInput(capId, value) {
+      const input = document.getElementById(`care-brim-manual-${capId}`);
+      if (input) {
+        input.value = value;
+      }
+      const cap = appState.caps.find(c => c.id === capId);
+      if (cap) {
+        cap.careBrimManual = value;
+      }
+    }
+
+    function updateCareMaterialSpec(capId) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap) return;
+      const matSelect = document.getElementById(`care-mat-select-${capId}`);
+      const matCustom = document.getElementById(`care-mat-custom-${capId}`);
+      const brimManualInput = document.getElementById(`care-brim-manual-${capId}`);
+
+      const customVal = matCustom?.value?.trim();
+      cap.careMaterialOverride = customVal || matSelect?.value || cap.identification.material;
+      cap.careBrimManual = brimManualInput?.value?.trim() || '';
+
+      loadCareSopForCap(capId, true);
+      showToast('SOP Perawatan diperbarui sesuai spesifikasi bahan & brim!', 'success');
+    }
+
+    function copyFullSop(capId) {
+      const cap = appState.caps.find(c => c.id === capId);
+      if (!cap || !cap.careSop) return;
+      const s = cap.careSop;
+      const text = [
+        `SOP PERAWATAN & PENCUCIAN TOPI — ${cap.identification.articleName}`,
+        `Spesifikasi: ${s.materialSummary}`,
+        `Tingkat Risiko: ${s.riskLevel}`,
+        `\n[1] BAHAN PENCUCI AMAN & TERUJI:`,
+        ...s.recommendedCleaners.map(c => `- ${c.name}: ${c.usage}`),
+        `\n[2] PANTANGAN & BAHAN TERLARANG:`,
+        ...s.forbiddenChemicals.map(f => `- ${f}`),
+        `\n[3] LANGKAH PENCUCIAN & SPOT CLEANING:`,
+        ...s.washingSteps,
+        `\n[4] PENGERINGAN & CROWN SHAPING:`,
+        ...s.dryingAndShaping,
+        `\n[5] SOP PENYIMPANAN JANGKA PANJANG:`,
+        ...s.storageSOP
+      ].join('\n');
+      copyTextToClipboard(text, 'SOP Perawatan Topi');
+    }
+
+    function renderStage3() {
+      const verifiedCaps = appState.caps.filter(c => c.status === 'verified');
+      const tabsEl = document.getElementById('stage3-cap-tabs');
+
+      tabsEl.innerHTML = verifiedCaps.map((cap, idx) => {
+        const isActive = cap.id === appState.activeStage3CapId;
+        return `
+          <button type="button" onclick="selectStage3Cap('${cap.id}')" class="flex items-center gap-2 px-3 py-2 rounded-xl border text-left shrink-0 transition ${
+            isActive
+              ? 'bg-amber-500/15 border-amber-500/60 text-white'
+              : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+          }">
+            <span class="w-6 h-6 rounded-lg ${isActive ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'} font-bold text-xs flex items-center justify-center">
+              ${idx + 1}
+            </span>
+            <span class="text-xs font-semibold max-w-[175px] sm:max-w-[220px] truncate">${escapeHtml(cap.identification.articleName)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeCap = verifiedCaps.find(c => c.id === appState.activeStage3CapId) || verifiedCaps[0];
+      if (activeCap) {
+        appState.activeStage3CapId = activeCap.id;
+        if (!activeCap.careSop && !activeCap.careLoading) {
+          loadCareSopForCap(activeCap.id);
+        } else {
+          renderStage3Content();
+        }
+      }
+      refreshIcons();
+    }
+
+    function renderStage3Content() {
+      const container = document.getElementById('stage3-content');
+      const cap = appState.caps.find(c => c.id === appState.activeStage3CapId);
+      if (!cap) return;
+
+      const currentMat = cap.careMaterialOverride || cap.identification.material || MATERIAL_OPTIONS[0];
+      const currentBrimManual = cap.careBrimManual !== undefined ? cap.careBrimManual : (cap.identification.brimInsert || '');
+
+      const matOptionsHtml = MATERIAL_OPTIONS.map(opt =>
+        `<option value="${escapeHtml(opt)}" ${currentMat.toLowerCase().includes(opt.split(' ')[0].toLowerCase()) ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+      ).join('');
+
+      if (cap.careLoading) {
+        container.innerHTML = `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-10 sm:p-12 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 mx-auto flex items-center justify-center mb-3">
+              <i data-lucide="flask-conical" class="w-6 h-6 text-amber-400 animate-pulse"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm sm:text-base text-white">Agent AI Sedang Menyusun SOP Konservasi Online...</h3>
+            <p class="text-xs text-slate-400 mt-1">Menyesuaikan takaran bahan pembersih pH-netral dengan karakter serat & struktur brim.</p>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      if (!cap.careSop) {
+        container.innerHTML = `
+          <div class="bg-slate-900/90 border border-rose-500/35 rounded-2xl p-8 sm:p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 mx-auto flex items-center justify-center text-rose-400">
+              <i data-lucide="wifi-off" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm sm:text-base text-white">SOP Online Belum Dimuat</h3>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">Pastikan perangkat terhubung ke internet dan API Key Google AI Studio pribadi sudah terpasang.</p>
+            <button type="button" onclick="loadCareSopForCap('${cap.id}', true)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Coba Muat Ulang Online
+            </button>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      const s = cap.careSop;
+
+      container.innerHTML = `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-sm sm:text-base text-white">Konfirmasi Jenis Bahan & Input Manual Struktur Visor / Brim</h3>
+              <p class="text-xs text-slate-400">Sesuaikan jenis bahan atau isi <strong>Struktur Dalam Visor / Brim</strong> secara manual.</p>
+            </div>
+            <button type="button" onclick="copyFullSop('${cap.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Salin Seluruh SOP</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Pilih Jenis Bahan Utama</label>
+              <select id="care-mat-select-${cap.id}" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none">
+                ${matOptionsHtml}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Atau Ketik Bahan Kustom (Opsional)</label>
+              <input type="text" id="care-mat-custom-${cap.id}" placeholder="cth: 100% Cashmere / Denim..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="care-brim-manual-${cap.id}" class="block text-[11px] font-semibold text-amber-300 mb-1">
+                Struktur Dalam Visor / Brim (Isi Manual)
+              </label>
+              <input type="text" id="care-brim-manual-${cap.id}" value="${escapeHtml(currentBrimManual)}" placeholder="Ketik: Plastik PE, Kardus vintage, Busa EVA..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-amber-500/50 text-xs text-white focus:border-amber-400 focus:outline-none" />
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <button type="button" onclick="setQuickBrimInput('${cap.id}', 'Plastik PE Modern (Tahan Air)')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">Plastik PE</button>
+                <button type="button" onclick="setQuickBrimInput('${cap.id}', 'Kardus / Paperboard Vintage (Sensitif Air)')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">Kardus Vintage</button>
+                <button type="button" onclick="setQuickBrimInput('${cap.id}', 'Busa EVA Fleksibel')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">Busa EVA</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="updateCareMaterialSpec('${cap.id}')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Terapkan & Generate Ulang SOP</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="print-card bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Dokumen Instruksi Kerja Konservasi</span>
+            <h3 class="font-display text-base sm:text-lg font-bold text-white mt-0.5">${escapeHtml(cap.identification.articleName)}</h3>
+            <p class="text-xs text-slate-300 mt-1">${escapeHtml(s.materialSummary)}</p>
+          </div>
+          <div class="flex flex-col sm:items-end gap-1.5">
+            <div class="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs font-semibold text-amber-300">
+              Status Penanganan: ${escapeHtml(s.riskLevel)}
+            </div>
+            <span class="text-[11px] font-semibold text-emerald-300">${escapeHtml(s._aiEngine || 'Google AI Online')}</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+          <div class="print-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 pb-2.5 border-b border-slate-800">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+              <h4 class="font-display font-bold text-sm text-white">Rekomendasi Bahan Pencuci Aman & Teruji</h4>
+            </div>
+            <div class="space-y-2.5">
+              ${s.recommendedCleaners.map(item => `
+                <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                  <div class="text-xs font-bold text-emerald-300">${escapeHtml(item.name)}</div>
+                  <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">${escapeHtml(item.usage)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="print-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 pb-2.5 border-b border-slate-800">
+              <div class="w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+                <i data-lucide="octagon-alert" class="w-4 h-4"></i>
+              </div>
+              <h4 class="font-display font-bold text-sm text-white">Pantangan & Bahan Kimia Terlarang</h4>
+            </div>
+            <ul class="space-y-2.5">
+              ${s.forbiddenChemicals.map(rule => `
+                <li class="p-3 rounded-xl bg-rose-500/5 border border-rose-500/25 text-xs text-slate-200 flex items-start gap-2.5 leading-relaxed">
+                  <i data-lucide="x-circle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
+                  <span>${escapeHtml(rule)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div class="print-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 pb-2.5 border-b border-slate-800">
+              <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-300 font-bold text-xs flex items-center justify-center shrink-0">A</span>
+              <h4 class="font-display font-bold text-sm text-white">SOP Pencucian & Spot Cleaning</h4>
+            </div>
+            <div class="space-y-2.5">
+              ${s.washingSteps.map(step => `
+                <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-200 leading-relaxed">
+                  ${escapeHtml(step)}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="print-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 pb-2.5 border-b border-slate-800">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">B</span>
+              <h4 class="font-display font-bold text-sm text-white">SOP Pengeringan & Crown Shaping</h4>
+            </div>
+            <div class="space-y-2.5">
+              ${s.dryingAndShaping.map(step => `
+                <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-200 leading-relaxed">
+                  ${escapeHtml(step)}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="print-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 pb-2.5 border-b border-slate-800">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">C</span>
+              <h4 class="font-display font-bold text-sm text-white">SOP Penyimpanan Jangka Panjang</h4>
+            </div>
+            <div class="space-y-2.5">
+              ${s.storageSOP.map(step => `
+                <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-200 leading-relaxed">
+                  ${escapeHtml(step)}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS (FILE INPUT, ANDROID CAMERA CAPTURE, DRAG & DROP)
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const fileInput = document.getElementById('file-input');
+      fileInput.addEventListener('change', async (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          await handleFiles(e.target.files);
+          e.target.value = '';
+        }
+      });
+
+      const androidCameraInput = document.getElementById('android-camera-input');
+      if (androidCameraInput) {
+        androidCameraInput.addEventListener('change', async (e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            await handleFiles(e.target.files);
+            e.target.value = '';
+          }
+        });
+      }
+
+      const dropzone = document.getElementById('dropzone-label');
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dropzone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('border-amber-400', 'bg-slate-900');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        dropzone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('border-amber-400', 'bg-slate-900');
+        });
+      });
+
+      dropzone.addEventListener('drop', async (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+          await handleFiles(files);
+        }
+      });
+
+      window.addEventListener('paste', async (e) => {
+        if (appState.currentStage !== 1) return;
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        const pastedFiles = [];
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) pastedFiles.push(file);
+          }
+        }
+        if (pastedFiles.length > 0) {
+          await handleFiles(pastedFiles);
+        }
+      });
+
+      updateApiBadge();
+      renderStage1();
+      updateWizardNavigation();
+      refreshIcons();
+    });
+  </script>
+</body>
+</html>
