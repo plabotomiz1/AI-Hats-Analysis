@@ -7,37 +7,40 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>CapLab AI Pro — Studio Analisis, Valuasi & Perawatan Topi</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Tailwind CSS CDN + Fallback Otomatis -->
+  <script src="https://cdn.tailwindcss.com" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4';document.head.appendChild(s);"></script>
+  <!-- Lucide Icons CDN (jsDelivr lebih stabil) + Fallback unpkg -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/lucide@latest';document.head.appendChild(s);"></script>
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            slate: {
-              850: '#172033',
-              925: '#0c1220',
-              950: '#070b14',
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Plus Jakarta Sans', 'sans-serif'],
+            },
+            colors: {
+              slate: {
+                850: '#172033',
+                925: '#0c1220',
+                950: '#070b14',
+              }
             }
           }
         }
-      }
-    };
+      };
+    }
   </script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    html, body { max-width: 100%; overflow-x: hidden; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; background-color: #070b14; color: #f1f5f9; font-family: 'Inter', system-ui, -apple-system, sans-serif; margin: 0; }
+    .hidden { display: none !important; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0c1220; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
@@ -59,6 +62,11 @@
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200 pb-safe">
+
+  <!-- Peringatan Otomatis Jika Dibuka dari Viewer Internal WhatsApp / Offline -->
+  <div id="viewer-warning-banner" class="hidden" style="background:#78350f;color:#fef3c7;padding:12px 16px;text-align:center;font-size:13px;border-bottom:1px solid #f59e0b;line-height:1.5;">
+    ⚠️ <strong>Mode Terbatas Terdeteksi:</strong> Anda membuka file ini lewat penampil dokumen internal (seperti WhatsApp Viewer) atau tanpa koneksi internet. Ketuk titik tiga di pojok kanan atas lalu pilih <strong>"Buka di Chrome / Firefox"</strong> agar tampilan dan fitur AI berjalan normal.
+  </div>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm w-auto pointer-events-none"></div>
@@ -3413,6 +3421,11 @@ Kembalikan HANYA JSON valid dengan struktur persis berikut:
           await handleFiles(pastedFiles);
         }
       });
+
+      if (typeof tailwind === 'undefined') {
+        const warnBanner = document.getElementById('viewer-warning-banner');
+        if (warnBanner) warnBanner.classList.remove('hidden');
+      }
 
       updateApiBadge();
       renderStage1();
